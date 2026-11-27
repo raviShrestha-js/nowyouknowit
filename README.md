@@ -1,0 +1,86 @@
+# Now You Know It website
+
+The website for **nowyouknowit.com.au**: mock driving test kits, the free mini mocks, guides, and the `/links` page for Instagram and TikTok.
+
+Built with [Astro](https://astro.build) and Tailwind CSS. Every page is plain HTML that loads fast. JavaScript is only used for the map, the quiz, the page-preview pop-up and the sticky buy bar.
+
+- **Deploying and DNS:** see [DEPLOY.md](DEPLOY.md)
+- **Run it on your computer:** `npm install`, then `npm run dev`, then open http://localhost:4321
+
+---
+
+## Things you'll change most often
+
+All of these are small text files in `src/data/`. Edit one, save it, and the site rebuilds when you push to GitHub.
+
+### Prices and Whop links: `src/data/products.json`
+
+This is the **only** place prices and Whop links live. Every page reads from it.
+
+- Paste each real Whop link over its placeholder, for example `"whopUrl": "WHOP_NSW_KIT"` → `"whopUrl": "https://whop.com/…"`.
+- A product shows **"Coming soon"** while its `price` is `null`. To launch one, set its price (e.g. `"price": 19.99`) and its Whop link.
+- For a launch price, set `price` to the launch price and `regularPrice` to the normal price. The site shows the normal price crossed out. Delete `regularPrice` when the launch ends.
+- Prices are in AUD. Never put the paid PDFs on the website: buyers always go through Whop.
+
+### `/links` buttons: `src/data/links.json`
+
+Buttons appear top to bottom in the order listed. `"style": "primary"` makes a button yellow. Use `"product"` (a slug from products.json) so the link stays in sync, or `"href"` for any other link.
+
+### Sale banner: `src/data/site.json` → `saleBanner`
+
+Set `"enabled": true`, the `text`, where it links (`href`) and a **real** end date (`endsAt`, Sydney time, e.g. `"2026-11-30T23:59:00+11:00"`). The banner hides itself once the end date passes, even if you forget to turn it off.
+
+### Reviews: `src/data/reviews.json`
+
+The "What parents say" section stays hidden until you add a review. Add only real reviews from real buyers, with their permission.
+
+### Email sign-up form (MailerLite): `src/data/site.json` → `mailerlite.embedHtml`
+
+In MailerLite go to **Forms → Embedded forms**, open your form and copy its **HTML code**. Paste it into `embedHtml` as one line. Until then, the footer shows a "Get the free mini mock" button instead of a form that doesn't work.
+
+### Analytics (Cloudflare Web Analytics, free, no cookie banner): `src/data/site.json` → `analytics.cloudflareToken`
+
+In Cloudflare go to **Analytics & Logs → Web Analytics → Add a site**, enter `nowyouknowit.com.au` and choose the JavaScript snippet option. Copy the `token` value from the snippet into `cloudflareToken`. You don't need to move your domain to Cloudflare for this.
+
+### FAQs: `src/data/faq.json`
+
+Questions marked `"home": true` also appear on the home page.
+
+---
+
+## Copy rules (built into a check)
+
+Run `npm run build` then `npm run check:copy`. It searches every page for:
+
+- "official", "guarantee", "at home" and "instant fail" (allowing only the required disclaimer and legal wording)
+- internal links that go nowhere
+- Whop links still set to a `WHOP_…` placeholder
+
+Use `npm run check:copy -- --allow-placeholders` to skip the placeholder check before your links are ready.
+
+**Note:** some images contain text the check can't read. The NSW kit cover's small print and the NSW 16:9 product image both say "at home". The 16:9 image isn't used on the site for that reason (it's in `src/assets/not-used/`). The cover is used, so consider updating its small print.
+
+---
+
+## Where things live
+
+| Path | What it is |
+|---|---|
+| `src/pages/` | One file per page. `kits/[state].astro` and `guides/[slug].astro` make every product page. |
+| `src/layouts/ProductPage.astro` | The layout for kit and guide pages (previews, what's inside, FAQ, buy bar). |
+| `src/components/` | The map (`StatePicker`), quiz (`Quiz`), hero animation (`Hero`), page previews (`PreviewFan`), header and footer. |
+| `src/assets/products/<slug>/` | Product covers (`cover-*`) and sample pages (`preview-*`). Add a `preview-08.png` and it appears automatically. |
+| `src/styles/global.css` | Brand colours and fonts. |
+| `src/pages/terms.md` etc. | The legal pages, converted word for word from the PDFs. |
+
+## Brand colours
+
+Brand colours come from the brand guide. Four extra text-only shades exist because the brand's gold, slate, red and green are too light to read as small text on white (they fail WCAG AA contrast):
+
+| Token | Hex | Use |
+|---|---|---|
+| `gold-ink` | `#8A6200` | Small labels (kickers) on white, cloud or cream |
+| `slate-ink` | `#5B6478` | Captions on white |
+| `red-ink` / `green-ink` | `#C4343A` / `#1C7A4A` | "Fail" / "pass" text on white |
+
+The brand gold, slate, red and green are still used for large text, icons, fills and anything on navy.

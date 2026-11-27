@@ -21,7 +21,7 @@ const itemList = {
   </Section>
 
   <Section tone="cloud" kicker="All kits" title="Compare the kits">
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
       {kits.map((k) => <div class="flex" data-reveal><ProductCard product={k} headingLevel="h3" /></div>)}
     </div>
 

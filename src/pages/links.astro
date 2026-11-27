@@ -15,7 +15,7 @@ const buttons = links.buttons.map((b: any) => {
 ---
 <Base title="Now You Know It: links" description="Free mini mock driving tests, state mock test kits and guides for learners and supervisors." bare canonicalPath="/links">
   <div class="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center px-4 pt-10 pb-8">
-    <Image src={logo} alt="Now You Know It" width={96} height={96} class="size-24 rounded-[22px]" loading="eager" fetchpriority="high" />
+    <Image src={logo} alt="Now You Know It" width={96} height={96} densities={[1, 2, 3]} class="size-24 rounded-[22px]" loading="eager" fetchpriority="high" />
     <h1 class="mt-4 font-display text-2xl font-extrabold">Now You Know It</h1>
     <p class="mt-1 text-center text-mist">{links.bio}</p>
 

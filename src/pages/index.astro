@@ -73,7 +73,7 @@ const webLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: site
   </Section>
 
   <Section tone="cloud" kicker="Mock driving test kits" title="Built on the published test standards" intro="Independent practice resources for every state except the ACT. Score your learner's drive the way the real test does.">
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
       {kits.map((k) => <div data-reveal class="flex"><ProductCard product={k} /></div>)}
     </div>
     <div class="mt-8 text-center"><a href="/kits" class="btn-navy">Compare all state kits <Icon name="arrow" /></a></div>
@@ -90,7 +90,7 @@ const webLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: site
   <Reviews />
 
   <Section tone="cloud" kicker="Guides" title="Guides for learners, P&#8209;platers and parents">
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
       {guides.map((g) => <div data-reveal class="flex"><ProductCard product={g} /></div>)}
     </div>
   </Section>

@@ -12,6 +12,32 @@
   status = 301
   force = true
 
+# /kits and /guides are files (kits.html, guides.html) that sit next to folders of the same
+# name. Serve the files explicitly so the URL never becomes /kits/ or 404s.
+[[redirects]]
+  from = "/kits"
+  to = "/kits.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/guides"
+  to = "/guides.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/kits/"
+  to = "/kits"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/guides/"
+  to = "/guides"
+  status = 301
+  force = true
+
 [[headers]]
   for = "/_astro/*"
   [headers.values]
