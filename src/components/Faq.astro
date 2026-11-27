@@ -1,0 +1,41 @@
+---
+import faq from '../data/faq.json';
+import Icon from './Icon.astro';
+interface Props { homeOnly?: boolean; extra?: { q: string; a: string }[]; grouped?: boolean }
+const { homeOnly = false, extra = [], grouped = false } = Astro.props;
+const groups = faq.groups.map((g) => ({ ...g, items: g.items.filter((i: any) => !homeOnly || i.home) })).filter((g) => g.items.length);
+const flat = [...extra, ...(grouped ? [] : groups.flatMap((g) => g.items))];
+const linkify = (a: string) =>
+  a.replace('Return Policy', '<a href="/refunds" class="font-semibold text-navy underline decoration-gold underline-offset-2">Return Policy</a>')
+   .replace('contact us', '<a href="/contact" class="font-semibold text-navy underline decoration-gold underline-offset-2">contact us</a>');
+---
+{grouped ? (
+  <div class="space-y-12">
+    {groups.map((g) => (
+      <section>
+        <h2 class="text-2xl text-navy">{g.title}</h2>
+        <div class="mt-4 divide-y divide-navy/10 rounded-2xl border border-navy/10 bg-white">
+          {g.items.map((i) => (
+            <details class="group p-5 [&_summary::-webkit-details-marker]:hidden">
+              <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-display font-bold text-navy">
+                {i.q}<Icon name="plus" class="size-5 shrink-0 transition group-open:rotate-45" />
+              </summary>
+              <p class="mt-3 leading-relaxed text-ink" set:html={linkify(i.a)} />
+            </details>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+) : (
+  <div class="divide-y divide-navy/10 rounded-2xl border border-navy/10 bg-white">
+    {flat.map((i) => (
+      <details class="group p-5 [&_summary::-webkit-details-marker]:hidden">
+        <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-display font-bold text-navy">
+          {i.q}<Icon name="plus" class="size-5 shrink-0 transition group-open:rotate-45" />
+        </summary>
+        <p class="mt-3 leading-relaxed text-ink" set:html={linkify(i.a)} />
+      </details>
+    ))}
+  </div>
+)}

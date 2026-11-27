@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+const principles = [
+  { icon: 'book', t: 'Built on the published standards', d: 'Every kit starts with the test guides and standards that state publishes. Each state runs its test differently, so each kit has its own score sheet and error list.' },
+  { icon: 'shield', t: 'Honest about what a mock can do', d: 'A mock shows where your learner stands and what to practise. It can’t promise a pass, and we’ll never say it does.' },
+  { icon: 'steering', t: 'Safety first, always', d: 'Mock tests are run on supervised practice drives, by a supervisor with a full licence. Supervising always comes before scoring.' },
+  { icon: 'clock', t: 'Kept current', d: 'Rules and tests change. Kits are released by edition (the current one is 2026–27), and we work to keep every kit current.' },
+];
+---
+<Base title="About Now You Know It" description="Now You Know It is an independent Australian brand explaining road rules and car tips in under a minute, and making printable mock driving test kits for supervisors.">
+  <PageHero kicker="About" title="Road rules, <span class='text-yellow'>explained simply</span>" intro="Now You Know It is an independent Australian brand that explains car tips, road rules and dashboard warning lights in under a minute." />
+
+  <Section tone="white">
+    <div class="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
+      <div class="space-y-5 text-lg leading-relaxed text-ink">
+        <h2 class="text-3xl text-navy">Why the kits exist</h2>
+        <p>Most supervisors aren't driving instructors. You put in the hours with your learner, but it's hard to know if they're actually ready for the test, or which habits will cost them on the day.</p>
+        <p>Getting it wrong isn't cheap. In NSW, every attempt at the driving test costs $72 (from 1 July 2026), and a fail means waiting to rebook.</p>
+        <p>So we made mock tests that any full-licence supervisor can run. You score the drive the way the real test does, see exactly where your learner stands, and practise what matters before you book.</p>
+        <p>We keep the brand faceless on purpose. There are no personalities here, just clear rules, clear diagrams and honest advice.</p>
+        <p class="font-display font-bold text-navy">Now you know it.<span class="block text-base font-semibold text-slate-ink">{site.founder}, founder</span></p>
+      </div>
+      <aside class="rounded-2xl bg-navy p-6 text-white sm:p-8">
+        <h2 class="text-2xl">Find us</h2>
+        <p class="mt-2 text-mist">Short videos on road rules and car tips, most under a minute.</p>
+        <div class="mt-5 flex flex-col gap-3">
+          <a href={site.socials.instagram} class="btn-ghost justify-start"><Icon name="instagram" /> Instagram @nowyouknow_1t</a>
+          <a href={site.socials.tiktok} class="btn-ghost justify-start"><Icon name="tiktok" /> TikTok @nowyouknow1t</a>
+          <a href={`mailto:${site.supportEmail}`} class="btn-ghost justify-start"><Icon name="mail" /> {site.supportEmail}</a>
+        </div>
+      </aside>
+    </div>
+  </Section>
+
+  <Section tone="cloud" kicker="How we make the kits" title="What we stand by">
+    <ul class="grid gap-5 sm:grid-cols-2">
+      {principles.map((p) => (
+        <li class="rounded-2xl bg-white p-6 shadow-sm" data-reveal>
+          <span class="flex size-12 items-center justify-center rounded-xl bg-navy text-yellow"><Icon name={p.icon} class="size-6" /></span>
+          <h3 class="mt-4 text-xl text-navy">{p.t}</h3>
+          <p class="mt-2 text-ink">{p.d}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-8 max-w-3xl text-sm text-slate-ink">Now You Know It is an independent practice resource. We're not affiliated with or endorsed by Transport for NSW, VicRoads or any state road authority.</p>
+  </Section>
+</Base>

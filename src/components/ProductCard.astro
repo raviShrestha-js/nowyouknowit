@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { type Product, coverImage, formatPrice, isAvailable, productUrl, stateInfo } from '../lib/products';
+interface Props { product: Product; headingLevel?: 'h2' | 'h3' }
+const { product: p, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const cover = coverImage(p.slug);
+const available = isAvailable(p);
+const href = productUrl(p);
+---
+<article class="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+  <div class="relative bg-navy px-6 pt-6">
+    {cover && (
+      <Image src={cover} alt={`Cover of the ${p.name}`} widths={[280, 420, 560]} sizes="(min-width: 1024px) 280px, (min-width: 640px) 45vw, 90vw"
+        class="mx-auto aspect-[911/1288] w-full max-w-[15rem] rounded-t-lg object-cover object-top shadow-2xl transition group-hover:scale-[1.02]" />
+    )}
+    <span class="absolute top-3 left-3 rounded-full bg-yellow px-2.5 py-1 text-xs font-bold text-navy">{stateInfo(p.state).short}</span>
+  </div>
+  <div class="flex flex-1 flex-col gap-2 p-5">
+    <H class="text-lg leading-snug text-navy">
+      <a href={href} class="after:absolute after:inset-0 focus-visible:outline-none">{p.name}</a>
+    </H>
+    <p class="text-sm text-slate-ink">{p.pages}-page printable PDF{p.audience ? ` · ${p.audience}` : ''}</p>
+    <div class="mt-auto flex items-center justify-between gap-3 pt-3">
+      {available ? (
+        <p class="font-display text-lg font-bold text-navy">
+          {formatPrice(p.price!)}
+          {p.regularPrice && p.regularPrice > p.price! && <span class="ml-1 text-sm font-semibold text-slate-ink line-through">{formatPrice(p.regularPrice)}</span>}
+        </p>
+      ) : (
+        <p class="rounded-full bg-cloud px-3 py-1 text-sm font-bold text-slate-ink">Coming soon</p>
+      )}
+      <span class="inline-flex items-center gap-1 text-sm font-bold text-navy">View <Icon name="arrow" class="size-4 transition group-hover:translate-x-0.5" /></span>
+    </div>
+  </div>
+</article>

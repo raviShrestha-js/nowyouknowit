@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import StatePicker from '../../components/StatePicker.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Disclaimer from '../../components/Disclaimer.astro';
+import Icon from '../../components/Icon.astro';
+import { kits, stateInfo, isAvailable, formatPrice } from '../../lib/products';
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: kits.map((k, i) => ({ '@type': 'ListItem', position: i + 1, name: k.name, url: `https://nowyouknowit.com.au/kits/${k.state}` })),
+};
+---
+<Base title="Mock driving test kits for every state" description="Printable practice driving test kits for NSW, VIC, QLD, WA, SA, TAS and NT. Score sheets built on each state's published test standards. Independent practice resource." jsonLd={itemList}>
+  <PageHero kicker="State kits" title="A mock driving test kit <span class='text-yellow'>for your state</span>" intro="Every state runs its test differently, so every kit has its own score sheets, error list and test-day checklist. Pick your state below." />
+
+  <Section tone="navy" class="border-t border-road !pt-12">
+    <StatePicker headingLevel="h2" />
+  </Section>
+
+  <Section tone="cloud" kicker="All kits" title="Compare the kits">
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {kits.map((k) => <div class="flex" data-reveal><ProductCard product={k} headingLevel="h3" /></div>)}
+    </div>
+
+    <div class="mt-12 overflow-x-auto rounded-2xl border border-navy/10 bg-white">
+      <table class="w-full min-w-[40rem] text-left text-sm">
+        <caption class="sr-only">Mock test kits by state</caption>
+        <thead class="bg-navy text-white">
+          <tr><th scope="col" class="p-4">State</th><th scope="col" class="p-4">Kit</th><th scope="col" class="p-4">Test it's built on</th><th scope="col" class="p-4">Pages</th><th scope="col" class="p-4">Price</th></tr>
+        </thead>
+        <tbody class="divide-y divide-navy/10">
+          {kits.map((k) => (
+            <tr>
+              <th scope="row" class="p-4 font-bold text-navy">{stateInfo(k.state).short}</th>
+              <td class="p-4"><a href={`/kits/${k.state}`} class="font-semibold text-navy underline decoration-gold underline-offset-2">{k.name}</a></td>
+              <td class="p-4 text-ink">{k.testName}</td>
+              <td class="p-4 text-ink">{k.pages}</td>
+              <td class="p-4 font-semibold text-ink">{isAvailable(k) ? formatPrice(k.price!) : 'Coming soon'}</td>
+            </tr>
+          ))}
+          <tr id="act">
+            <th scope="row" class="p-4 font-bold text-navy">ACT</th>
+            <td class="p-4 text-slate-ink" colspan="4">ACT kit coming soon. Try a <a href="/free" class="font-semibold text-navy underline decoration-gold underline-offset-2">free mini mock</a> in the meantime.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <Disclaimer class="mt-6 text-sm text-slate-ink" />
+  </Section>
+
+  <Section tone="white">
+    <div class="flex flex-col items-start gap-5 rounded-2xl bg-cream p-6 sm:flex-row sm:items-center sm:p-8">
+      <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-navy text-yellow"><Icon name="gift" class="size-7" /></span>
+      <div class="flex-1">
+        <h2 class="text-2xl text-navy">In NSW or VIC? Try it free first</h2>
+        <p class="mt-1 text-ink">The free mini mocks take about 15 minutes on a supervised practice drive.</p>
+      </div>
+      <a href="/free" class="btn-navy">See the free mini mocks</a>
+    </div>
+  </Section>
+</Base>

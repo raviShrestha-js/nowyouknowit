@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import site from '../data/site.json';
+---
+<Base title="Message sent" noindex>
+  <PageHero kicker="Thanks" title="Message <span class='text-yellow'>sent</span>" intro={`Thanks for getting in touch. We aim to reply ${site.responseTime}.`}>
+    <a href="/" class="btn-primary mt-7">Back to home</a>
+  </PageHero>
+</Base>

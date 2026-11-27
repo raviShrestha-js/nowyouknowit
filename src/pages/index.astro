@@ -1,4 +1,102 @@
 ---
-import Base from "../layouts/Base.astro";
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Section from '../components/Section.astro';
+import StatePicker from '../components/StatePicker.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Quiz from '../components/Quiz.astro';
+import Faq from '../components/Faq.astro';
+import Reviews from '../components/Reviews.astro';
+import MiniMockPromo from '../components/MiniMockPromo.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+import { kits, guides } from '../lib/products';
+import { homeFaqs, faqJsonLd } from '../lib/faq';
+
+const steps = [
+  { icon: 'print', title: 'Print your state’s kit', text: 'Download the PDF and print the score sheets. Print as many as you need.' },
+  { icon: 'steering', title: 'Run the mock on a supervised drive', text: 'Follow the route planner and examiner script. Your learner drives; you supervise first and score at safe stops.' },
+  { icon: 'clipboard', title: 'Score it and debrief', text: 'Score the drive the way the real test does, then use the debrief page to pick what to practise next.' },
+];
+
+const orgLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.name,
+  url: site.url,
+  logo: `${site.url}/icon-512.png`,
+  email: site.supportEmail,
+  sameAs: [site.socials.instagram, site.socials.tiktok],
+};
+const webLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url };
 ---
-<Base title="Home"><div class="container-page py-20"><h1 class="text-4xl">Home</h1></div></Base>
+<Base
+  title="Now You Know It | Mock driving test kits for every state"
+  description="Printable mock driving tests any full-licence supervisor can run on a supervised practice drive. NSW mock driving test, VIC mock drive test and kits for every state. Independent practice resource."
+  jsonLd={[orgLd, webLd, faqJsonLd(homeFaqs())]}
+>
+  <Hero />
+
+  <!-- Why a mock first: only the verified numbers from the brief -->
+  <section class="border-y border-road bg-navy-2 text-white">
+    <div class="container-page grid gap-6 py-10 text-center sm:grid-cols-3">
+      <div data-reveal>
+        <p class="font-display text-4xl font-extrabold text-yellow">$72</p>
+        <p class="mt-1 text-sm text-mist">per attempt at the NSW driving test, from 1 July 2026<span class="block text-xs text-slate">Source: nsw.gov.au</span></p>
+      </div>
+      <div data-reveal>
+        <p class="font-display text-4xl font-extrabold text-yellow">about 58.5%</p>
+        <p class="mt-1 text-sm text-mist">of NSW learners pass first time<span class="block text-xs text-slate">Source: carsales, March 2026</span></p>
+      </div>
+      <div data-reveal>
+        <p class="font-display text-4xl font-extrabold text-yellow">$70–95</p>
+        <p class="mt-1 text-sm text-mist">for a typical instructor mock test session<span class="block text-xs text-slate">Typical Sydney rates</span></p>
+      </div>
+    </div>
+  </section>
+
+  <Section id="states" tone="navy" kicker="Kits for every state" title="Pick your state" intro="Every state runs a different test, so every kit has its own score sheets and error list. Choose your state to see what's inside.">
+    <StatePicker />
+  </Section>
+
+  <Section tone="white" kicker="How it works" title="A real-style mock test in three steps" class="on-light">
+    <ol class="grid gap-5 md:grid-cols-3">
+      {steps.map((s, i) => (
+        <li class="relative rounded-2xl bg-cloud p-6" data-reveal>
+          <span class="flex size-12 items-center justify-center rounded-xl bg-navy text-yellow"><Icon name={s.icon} class="size-6" /></span>
+          <p class="mt-4 text-sm font-bold text-gold-ink">Step {i + 1}</p>
+          <h3 class="mt-1 text-xl text-navy">{s.title}</h3>
+          <p class="mt-2 text-ink">{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <Section tone="cloud" kicker="Mock driving test kits" title="Built on the published test standards" intro="Independent practice resources for every state except the ACT. Score your learner's drive the way the real test does.">
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {kits.map((k) => <div data-reveal class="flex"><ProductCard product={k} /></div>)}
+    </div>
+    <div class="mt-8 text-center"><a href="/kits" class="btn-navy">Compare all state kits <Icon name="arrow" /></a></div>
+  </Section>
+
+  <Section tone="white" kicker="Quick quiz" title="Would your learner pass?" intro="Five questions on how the NSW driving test is scored. Plenty of experienced drivers get these wrong." center>
+    <Quiz />
+  </Section>
+
+  <Section id="free" tone="navy" kicker="Free mini mock" title="Not sure yet? Start with a free mini mock" intro="Run a short mock on your next supervised practice drive and find out in about 15 minutes where your learner stands.">
+    <MiniMockPromo />
+  </Section>
+
+  <Reviews />
+
+  <Section tone="cloud" kicker="Guides" title="Guides for learners, P&#8209;platers and parents">
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {guides.map((g) => <div data-reveal class="flex"><ProductCard product={g} /></div>)}
+    </div>
+  </Section>
+
+  <Section tone="white" kicker="FAQ" title="Questions parents ask">
+    <div class="max-w-3xl"><Faq homeOnly /></div>
+    <p class="mt-6"><a href="/faq" class="inline-flex min-h-11 items-center gap-1 font-bold text-navy underline decoration-gold underline-offset-4">See all questions <Icon name="arrow" class="size-4" /></a></p>
+  </Section>
+</Base>

@@ -1,0 +1,18 @@
+---
+interface Props { id?: string; tone?: 'white' | 'cloud' | 'navy' | 'cream'; class?: string; kicker?: string; title?: string; intro?: string; center?: boolean }
+const { id, tone = 'white', class: cls = '', kicker, title, intro, center = false } = Astro.props;
+const bg = { white: 'bg-white', cloud: 'bg-cloud', navy: 'bg-navy text-white', cream: 'bg-cream' }[tone];
+const dark = tone === 'navy';
+---
+<section id={id} class:list={[bg, 'py-16 sm:py-20', cls]}>
+  <div class="container-page">
+    {(kicker || title) && (
+      <div class:list={['mb-10 max-w-2xl', center && 'mx-auto text-center']} data-reveal>
+        {kicker && <p class:list={['kicker', dark ? 'text-yellow' : 'text-gold-ink']}>{kicker}</p>}
+        {title && <h2 class:list={['mt-2 text-3xl sm:text-4xl', dark ? 'text-white' : 'text-navy']} set:html={title} />}
+        {intro && <p class:list={['mt-4 text-lg', dark ? 'text-mist' : 'text-slate-ink']}>{intro}</p>}
+      </div>
+    )}
+    <slot />
+  </div>
+</section>

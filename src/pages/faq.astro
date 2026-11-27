@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import Faq from '../components/Faq.astro';
+import { allFaqs, faqJsonLd } from '../lib/faq';
+import site from '../data/site.json';
+---
+<Base title="FAQ: mock driving test kits" description="Answers to common questions about Now You Know It mock driving test kits: how they work, who can run them, buying, printing, refunds and costs." jsonLd={faqJsonLd(allFaqs())}>
+  <PageHero kicker="FAQ" title="Questions, <span class='text-yellow'>answered</span>" intro="Can't find what you need? Email us and we'll get back to you." >
+    <a href={`mailto:${site.supportEmail}`} class="mt-6 inline-flex min-h-11 items-center font-semibold text-yellow underline underline-offset-4">{site.supportEmail}</a>
+  </PageHero>
+  <Section tone="cloud">
+    <div class="max-w-3xl"><Faq grouped /></div>
+  </Section>
+</Base>

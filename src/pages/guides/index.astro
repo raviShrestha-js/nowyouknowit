@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { guides } from '../../lib/products';
+---
+<Base title="Guides for learners, P-platers and parents" description="Printable NSW guides: the Hazard Perception Test, the final 2 weeks before test day, the first year on your Ps, buying a first car, and road rules parents get wrong.">
+  <PageHero kicker="Guides" title="Guides for learners, P&#8209;platers <span class='text-yellow'>and parents</span>" intro="Short, printable guides for the steps around the driving test, from the Hazard Perception Test to buying a first car." />
+  <Section tone="cloud">
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {guides.map((g) => <div class="flex" data-reveal><ProductCard product={g} headingLevel="h2" /></div>)}
+    </div>
+    <p class="mt-8 max-w-2xl text-sm text-slate-ink">Independent resources. Road rules, fines and test procedures change, so always check the Transport for NSW website before relying on a rule.</p>
+  </Section>
+</Base>

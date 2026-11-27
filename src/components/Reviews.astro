@@ -1,0 +1,20 @@
+---
+// "What parents say" — renders nothing until real reviews are added to src/data/reviews.json.
+import data from '../data/reviews.json';
+import Section from './Section.astro';
+interface Props { product?: string }
+const { product } = Astro.props;
+const reviews = (data.reviews as any[]).filter((r) => !product || !r.product || r.product === product);
+---
+{reviews.length > 0 && (
+  <Section tone="cream" kicker="Reviews" title="What parents say">
+    <ul class="grid gap-5 md:grid-cols-3">
+      {reviews.map((r) => (
+        <li class="rounded-2xl bg-white p-6 shadow-sm">
+          <blockquote class="text-ink">“{r.quote}”</blockquote>
+          <p class="mt-4 text-sm font-bold text-navy">{r.name}<span class="font-semibold text-slate-ink">{r.detail ? `, ${r.detail}` : ''}</span></p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+)}

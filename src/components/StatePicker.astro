@@ -1,0 +1,185 @@
+---
+/*
+  Interactive Australia map. Each state is a real link to its kit page, so it works with
+  keyboard and without JavaScript. With JS: hover/focus glows the state and shows its kit card;
+  on touch, the first tap selects a state and the second tap (or the card button) opens it.
+  Map: Lokal_Profil via Wikimedia Commons / svg-maps, CC BY-SA 4.0 (credited in the footer).
+*/
+import map from '../data/australia-map-states.json';
+import Icon from './Icon.astro';
+import { STATES, kitForState, isAvailable, formatPrice } from '../lib/products';
+
+interface Props { initial?: string; headingLevel?: 'h2' | 'h3' }
+const { initial = 'nsw', headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+
+const groups: Record<string, string[]> = {};
+for (const loc of map.locations) {
+  const code = loc.id.split('-')[0];
+  (groups[code] ??= []).push(loc.path);
+}
+// Approximate label positions inside each state (map units).
+const labels: Record<string, [number, number]> = {
+  wa: [60, 108], nt: [143, 72], qld: [222, 82], sa: [152, 160], nsw: [230, 166], vic: [221, 203], tas: [231, 245],
+};
+// Paint order: ACT last so it sits on top of NSW.
+const order = ['wa', 'nt', 'sa', 'qld', 'nsw', 'vic', 'tas', 'act'];
+
+const cards = STATES.map((s) => {
+  const kit = kitForState(s.code);
+  return {
+    ...s,
+    kit,
+    href: kit ? `/kits/${s.code}` : '/kits#act',
+    available: kit ? isAvailable(kit) : false,
+  };
+});
+const cardFor = (code: string) => cards.find((c) => c.code === code)!;
+---
+<div class="state-picker grid items-center gap-8 lg:grid-cols-[1.4fr_1fr]" data-initial={initial}>
+  <div class="relative">
+    <svg viewBox={map.viewBox} class="h-auto w-full touch-manipulation" role="group" aria-label="Map of Australia. Choose your state to see its mock test kit.">
+      {order.map((code) => {
+        const c = cardFor(code);
+        return (
+          <a href={c.href} class="state" data-state={code} aria-label={c.kit ? `${c.name}: ${c.kit.name}` : `${c.name}: kit coming soon`}>
+            {groups[code].map((d) => <path d={d} />)}
+            {code === 'act' && <circle cx="246" cy="188.5" r="5" class="hit" />}
+            {labels[code] && <text x={labels[code][0]} y={labels[code][1]} text-anchor="middle" dominant-baseline="middle">{c.short}</text>}
+          </a>
+        );
+      })}
+    </svg>
+    <p class="mt-2 text-center text-sm text-mist max-lg:hidden">Hover or click your state.</p>
+  </div>
+
+  <div class="min-h-[19rem]" aria-live="polite">
+    {cards.map((c) => (
+      <div class="state-card rounded-2xl border border-road bg-navy-2 p-6" data-card={c.code} hidden={c.code !== initial}>
+        <p class="kicker text-yellow">{c.name}</p>
+        {c.kit ? (
+          <>
+            <H class="mt-2 text-2xl text-white">{c.kit.name}</H>
+            <p class="mt-2 text-sm text-mist">{c.kit.pages}-page printable PDF</p>
+            <ul class="mt-4 space-y-2 text-sm text-mist">
+              {c.kit.highlights?.map((h) => <li class="flex gap-2"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-green" />{h}</li>)}
+            </ul>
+            <div class="mt-5 flex flex-wrap items-center gap-4">
+              {c.available ? (
+                <p class="font-display text-2xl font-bold text-white">{formatPrice(c.kit.price!)}
+                  {c.kit.regularPrice && c.kit.regularPrice > c.kit.price! && <span class="ml-1 text-base font-semibold text-slate line-through">{formatPrice(c.kit.regularPrice)}</span>}
+                </p>
+              ) : <p class="rounded-full bg-road px-3 py-1 text-sm font-bold text-mist">Coming soon</p>}
+              <a href={c.href} class="btn-primary ml-auto">See the {c.short} kit <Icon name="arrow" /></a>
+            </div>
+          </>
+        ) : (
+          <>
+            <H class="mt-2 text-2xl text-white">ACT kit coming soon</H>
+            <p class="mt-3 text-mist">We're working on a mock test kit for the ACT. In the meantime, the free mini mocks show how a mock test works.</p>
+            <a href="/free" class="btn-ghost mt-5">See the free mini mocks</a>
+          </>
+        )}
+      </div>
+    ))}
+  </div>
+
+  <!-- Simple chips: always there on small screens, and a no-JS fallback. -->
+  <nav aria-label="Choose your state" class="lg:col-span-2">
+    <ul class="flex flex-wrap justify-center gap-2">
+      {cards.map((c) => (
+        <li>
+          <a href={c.href} data-chip={c.code}
+            class="chip inline-flex min-h-11 min-w-14 items-center justify-center rounded-full border border-road bg-navy-2 px-4 font-bold text-white hover:border-yellow">
+            {c.short}{!c.kit && <span class="ml-1 text-xs font-semibold text-mist">soon</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</div>
+
+<style>
+  .state path,
+  .state .hit {
+    fill: var(--color-road);
+    stroke: var(--color-navy);
+    stroke-width: 0.6;
+    transition:
+      fill 0.2s,
+      filter 0.2s;
+  }
+  .state .hit {
+    fill: transparent;
+    stroke: none;
+  }
+  .state[data-state='act'] path {
+    fill: var(--color-slate);
+  }
+  .state text {
+    fill: var(--color-mist);
+    font: 700 7px var(--font-sans);
+    pointer-events: none;
+    transition: fill 0.2s;
+  }
+  .state:hover path,
+  .state:focus-visible path,
+  .state.is-active path {
+    fill: var(--color-yellow);
+    filter: drop-shadow(0 0 4px rgb(255 197 49 / 0.75));
+  }
+  .state:hover text,
+  .state:focus-visible text,
+  .state.is-active text {
+    fill: var(--color-navy);
+  }
+  .state:focus-visible {
+    outline: none;
+  }
+  .chip.is-active {
+    background: var(--color-yellow);
+    border-color: var(--color-yellow);
+    color: var(--color-navy);
+  }
+  .chip.is-active span {
+    color: var(--color-navy);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.state-picker').forEach((root) => {
+    const states = root.querySelectorAll<SVGAElement>('.state');
+    const cards = root.querySelectorAll<HTMLElement>('[data-card]');
+    const chips = root.querySelectorAll<HTMLElement>('[data-chip]');
+    let active = root.dataset.initial || 'nsw';
+    let lastPointer = 'mouse';
+
+    const select = (code: string) => {
+      active = code;
+      states.forEach((s) => s.classList.toggle('is-active', s.dataset.state === code));
+      chips.forEach((c) => c.classList.toggle('is-active', c.dataset.chip === code));
+      cards.forEach((c) => (c.hidden = c.dataset.card !== code));
+    };
+    select(active);
+    root.addEventListener('keydown', () => (lastPointer = 'keyboard'));
+    // pointerover fires before the (emulated) mouseenter, so we know what kind of pointer it is.
+    root.addEventListener('pointerover', (e) => (lastPointer = e.pointerType));
+    root.addEventListener('pointerdown', (e) => (lastPointer = e.pointerType));
+
+    states.forEach((s) => {
+      const code = s.dataset.state!;
+      // On touch, emulated hover/focus events fire before the click; let the click decide.
+      s.addEventListener('mouseenter', () => lastPointer !== 'touch' && select(code));
+      s.addEventListener('focus', () => lastPointer !== 'touch' && select(code));
+      s.addEventListener('click', (e) => {
+        // Touch: first tap selects, second tap on the same state follows the link.
+        if (lastPointer === 'touch' && active !== code) {
+          e.preventDefault();
+          select(code);
+        }
+      });
+    });
+    // Chips on wide screens preview the card on hover; on any screen they're plain links.
+    chips.forEach((c) => c.addEventListener('mouseenter', () => select(c.dataset.chip!)));
+  });
+</script>

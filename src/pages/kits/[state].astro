@@ -1,0 +1,10 @@
+---
+import ProductPage from '../../layouts/ProductPage.astro';
+import { kits } from '../../lib/products';
+import { productFaqs } from '../../lib/kitFaqs';
+export function getStaticPaths() {
+  return kits.map((k) => ({ params: { state: k.state }, props: { product: k } }));
+}
+const { product } = Astro.props;
+---
+<ProductPage product={product} faqs={productFaqs(product)} />

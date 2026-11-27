@@ -1,0 +1,214 @@
+---
+import { Image } from 'astro:assets';
+import Base from './Base.astro';
+import Section from '../components/Section.astro';
+import Icon from '../components/Icon.astro';
+import PreviewFan from '../components/PreviewFan.astro';
+import Faq from '../components/Faq.astro';
+import Disclaimer from '../components/Disclaimer.astro';
+import Reviews from '../components/Reviews.astro';
+import ProductCard from '../components/ProductCard.astro';
+import site from '../data/site.json';
+import { type Product, coverImage, heroImage, isAvailable, formatPrice, stateInfo, freebies, kits, guides, productUrl } from '../lib/products';
+import { faqJsonLd } from '../lib/faq';
+
+interface Props { product: Product; faqs: { q: string; a: string }[] }
+const { product: p, faqs } = Astro.props;
+
+const st = stateInfo(p.state);
+const available = isAvailable(p);
+const cover = coverImage(p.slug);
+const hero = heroImage(p.slug);
+const isKit = p.type === 'kit';
+const freeForState = freebies.find((f) => f.state === p.state);
+const url = new URL(productUrl(p), site.url).href;
+
+const related = isKit
+  ? kits.filter((k) => k.slug !== p.slug && isAvailable(k)).slice(0, 3)
+  : guides.filter((g) => g.slug !== p.slug).slice(0, 3);
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  isKit ? { name: 'State kits', href: '/kits' } : { name: 'Guides', href: '/guides' },
+  { name: isKit ? st.short : p.name, href: productUrl(p) },
+];
+
+const ld: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.href, site.url).href })),
+  },
+  faqJsonLd(faqs),
+];
+// Product structured data for priced items only (never for "Coming soon").
+if (available && p.price! > 0) {
+  ld.push({
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: p.name,
+    description: p.summary,
+    image: cover ? new URL(cover.src, site.url).href : undefined,
+    brand: { '@type': 'Brand', name: site.name },
+    category: 'Printable driving test practice resource',
+    offers: {
+      '@type': 'Offer',
+      price: p.price!.toFixed(2),
+      priceCurrency: 'AUD',
+      availability: 'https://schema.org/InStock',
+      url,
+    },
+  });
+}
+const buyLabel = isKit ? 'Get the kit' : 'Get the guide';
+---
+<Base title={p.seoTitle ?? p.name} description={p.seoDescription ?? p.summary} jsonLd={ld} image={hero?.src ?? '/share-image.png'}>
+  <section class="relative overflow-hidden bg-navy text-white">
+    <div class="pointer-events-none absolute -top-40 right-0 h-96 w-96 rounded-full bg-yellow/10 blur-3xl" aria-hidden="true"></div>
+    <div class="container-page relative py-8 sm:py-12">
+      <nav aria-label="Breadcrumb" class="text-sm text-mist">
+        <ol class="flex flex-wrap items-center gap-1">
+          {crumbs.map((c, i) => (
+            <li class="flex items-center gap-1">
+              {i < crumbs.length - 1 ? <a href={c.href} class="inline-flex min-h-11 items-center hover:text-yellow">{c.name}</a> : <span aria-current="page" class="font-semibold text-white">{c.name}</span>}
+              {i < crumbs.length - 1 && <span aria-hidden="true" class="text-slate">/</span>}
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div class="mt-4 grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
+        <div class="order-2 lg:order-1">
+          <p class="kicker text-yellow">{isKit ? `${st.name} · for learners and supervisors` : `${st.short} · ${p.audience}`}</p>
+          <h1 class="mt-3 text-4xl leading-tight sm:text-5xl">{p.name}</h1>
+          <p class="mt-4 text-lg text-mist">{p.summary}</p>
+          <ul class="mt-5 flex flex-wrap gap-2 text-sm">
+            <li class="rounded-full border border-road px-3 py-1.5 text-mist">{p.pages}-page printable PDF</li>
+            {isKit && <li class="rounded-full border border-road px-3 py-1.5 text-mist">Print score sheets as often as you need</li>}
+            <li class="rounded-full border border-road px-3 py-1.5 text-mist">Delivered through Whop</li>
+          </ul>
+          <div class="mt-7 flex flex-wrap items-center gap-4" id="buy">
+            {available ? (
+              <>
+                <p class="font-display text-4xl font-extrabold">
+                  {formatPrice(p.price!)}
+                  {p.regularPrice && p.regularPrice > p.price! && (
+                    <span class="ml-2 align-middle text-lg font-semibold text-slate"><span class="sr-only">Regular price </span><s>{formatPrice(p.regularPrice)}</s></span>
+                  )}
+                </p>
+                {p.priceLabel && p.regularPrice && p.regularPrice > p.price! && <span class="rounded-full bg-yellow px-3 py-1 text-xs font-bold text-navy">{p.priceLabel}</span>}
+                <a href={p.whopUrl} rel="noopener" class="btn-primary w-full text-lg sm:w-auto">{buyLabel} <Icon name="arrow" /></a>
+              </>
+            ) : (
+              <>
+                <p class="rounded-full bg-road px-4 py-2 font-bold text-white">Coming soon</p>
+                <p class="w-full text-mist">This one isn't on sale yet. Follow us on <a class="font-semibold text-white underline underline-offset-2" href={site.socials.instagram}>Instagram</a> or <a class="font-semibold text-white underline underline-offset-2" href={site.socials.tiktok}>TikTok</a> to hear when it's out.</p>
+                {freeForState && <a href="/free" class="btn-primary">Try the free {st.short} mini mock</a>}
+              </>
+            )}
+          </div>
+          {isKit && <Disclaimer class="mt-6 max-w-xl text-xs text-mist" />}
+        </div>
+        <div class="order-1 lg:order-2">
+          {cover && (
+            <Image src={cover} alt={`Cover of the ${p.name}`} widths={[320, 480, 640]} sizes="(min-width: 1024px) 24rem, 66vw" loading="eager" fetchpriority="high" class="mx-auto w-2/3 max-w-sm rotate-2 rounded-xl shadow-2xl ring-1 ring-white/10" />
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Section tone="navy" kicker="Look inside" title="Real pages from the PDF" class="border-t border-road !pt-12">
+    <PreviewFan product={p} />
+  </Section>
+
+  <Section tone="white" kicker="What's inside" title={isKit ? `Everything you need to run a ${st.short} mock test` : 'What you get'}>
+    <div class="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
+      <ul class="grid gap-3 sm:grid-cols-2">
+        {p.inside.map((item) => (
+          <li class="flex gap-3 rounded-xl bg-cloud p-4" data-reveal>
+            <span class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-green text-white"><Icon name="check" class="size-4" /></span>
+            <span class="text-ink">{item}</span>
+          </li>
+        ))}
+      </ul>
+      <aside class="rounded-2xl bg-cream p-6" data-reveal>
+        <h3 class="text-xl text-navy">{isKit ? 'Built for supervisors' : 'Good to know'}</h3>
+        <ul class="mt-4 space-y-3 text-ink">
+          {isKit ? (
+            <>
+              <li class="flex gap-2"><Icon name="steering" class="mt-0.5 size-5 shrink-0 text-gold-ink" />Run it on your next supervised practice drive, with your learner on L plates as usual.</li>
+              <li class="flex gap-2"><Icon name="clipboard" class="mt-0.5 size-5 shrink-0 text-gold-ink" />The guided sheet tells you what to check, so you don't need to be an instructor.</li>
+              <li class="flex gap-2"><Icon name="shield" class="mt-0.5 size-5 shrink-0 text-gold-ink" />Supervising comes first. Score at safe stops, or let a back-seat passenger score.</li>
+              <li class="flex gap-2"><Icon name="book" class="mt-0.5 size-5 shrink-0 text-gold-ink" />An independent practice resource, built on the published {st.short} test standards.</li>
+            </>
+          ) : (
+            <>
+              <li class="flex gap-2"><Icon name="print" class="mt-0.5 size-5 shrink-0 text-gold-ink" />A printable PDF, delivered through Whop after you pay.</li>
+              <li class="flex gap-2"><Icon name="book" class="mt-0.5 size-5 shrink-0 text-gold-ink" />Independent resource. Always check current rules on the Transport for NSW website.</li>
+            </>
+          )}
+        </ul>
+      </aside>
+    </div>
+  </Section>
+
+  <Reviews product={p.slug} />
+
+  {freeForState && isKit && (
+    <Section tone="cloud">
+      <div class="flex flex-col items-start gap-5 rounded-2xl bg-navy p-6 text-white sm:flex-row sm:items-center sm:p-8" data-reveal>
+        <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-yellow text-navy"><Icon name="gift" class="size-7" /></span>
+        <div class="flex-1">
+          <h2 class="text-2xl">Want to try it first?</h2>
+          <p class="mt-1 text-mist">{freeForState.summary}</p>
+        </div>
+        <a href={freeForState.whopUrl} rel="noopener" class="btn-primary">Get the free {st.short} mini mock</a>
+      </div>
+    </Section>
+  )}
+
+  <Section tone="white" kicker="FAQ" title="Questions about this kit">
+    <div class="max-w-3xl"><Faq extra={faqs} /></div>
+  </Section>
+
+  {related.length > 0 && (
+    <Section tone="cloud" kicker={isKit ? 'Other states' : 'More guides'} title={isKit ? 'Kits for other states' : 'You might also like'}>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {related.map((r) => <div class="flex" data-reveal><ProductCard product={r} /></div>)}
+      </div>
+    </Section>
+  )}
+
+  {available && (
+    <div class="buy-bar fixed inset-x-0 bottom-0 z-40 border-t border-road bg-navy/95 px-4 py-3 text-white backdrop-blur lg:hidden" data-buy-bar>
+      <div class="mx-auto flex max-w-xl items-center gap-3">
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-xs text-mist">{p.name}</p>
+          <p class="font-display text-xl font-extrabold">{formatPrice(p.price!)}
+            {p.regularPrice && p.regularPrice > p.price! && <s class="ml-1 text-sm font-semibold text-slate">{formatPrice(p.regularPrice)}</s>}
+          </p>
+        </div>
+        <a href={p.whopUrl} rel="noopener" class="btn-primary shrink-0">{buyLabel}</a>
+      </div>
+    </div>
+    <div class="h-20 lg:hidden" aria-hidden="true"></div>
+  )}
+</Base>
+
+<style>
+  .buy-bar {
+    transition: transform 0.25s ease;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+  .buy-bar.is-hidden {
+    transform: translateY(110%);
+  }
+</style>
+<script>
+  // Hide the sticky bar while the main buy button is on screen, so there aren't two at once.
+  const bar = document.querySelector('[data-buy-bar]');
+  const main = document.getElementById('buy');
+  if (bar && main && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => bar.classList.toggle('is-hidden', e.isIntersecting)).observe(main);
+  }
+</script>

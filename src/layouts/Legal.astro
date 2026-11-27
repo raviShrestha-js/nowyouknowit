@@ -1,0 +1,14 @@
+---
+import Base from './Base.astro';
+import PageHero from '../components/PageHero.astro';
+const { frontmatter } = Astro.props;
+---
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <PageHero kicker="Legal" title={frontmatter.title} intro={`Effective ${frontmatter.effective}`} />
+  <section class="bg-white py-12 sm:py-16">
+    <article class="prose-legal container-page max-w-3xl">
+      <slot />
+      <p class="mt-12 border-t border-navy/10 pt-6 text-sm text-slate-ink">Questions about this page? Email <a href="mailto:support@nowyouknowit.com.au">support@nowyouknowit.com.au</a>.</p>
+    </article>
+  </section>
+</Base>

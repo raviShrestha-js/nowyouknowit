@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import MiniMockPromo from '../components/MiniMockPromo.astro';
+import PreviewFan from '../components/PreviewFan.astro';
+import Consent from '../components/Consent.astro';
+import Icon from '../components/Icon.astro';
+import { getProduct } from '../lib/products';
+const nsw = getProduct('nsw-mini-free');
+const vic = getProduct('vic-mini-free');
+const steps = [
+  { t: 'Get the free PDF', d: 'Choose NSW or VIC and claim it free through Whop, our secure store. You download the PDF from there.' },
+  { t: 'Print the guided sheet', d: 'It tells you what to check on each part of the drive.' },
+  { t: 'Run it on your next supervised drive', d: 'About 15 minutes. Score at safe stops, or let a back-seat passenger score.' },
+  { t: 'See where your learner stands', d: 'Find the habits to work on, and whether a full mock is the next step.' },
+];
+---
+<Base title="Free mini mock driving test (NSW and VIC)" description="Is your learner test-ready? Get a free 5-page NSW or VIC mini mock driving test and run it on your next supervised practice drive in about 15 minutes.">
+  <PageHero kicker="Free mini mock" title="Is your learner test-ready? <span class='text-yellow'>Find out free.</span>" intro="A free 5-page mini mock you can run on your next supervised practice drive. It takes about 15 minutes.">
+    <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+      <a href={nsw.whopUrl} rel="noopener" class="btn-primary">Free NSW mini mock <Icon name="arrow" /></a>
+      <a href={vic.whopUrl} rel="noopener" class="btn-primary">Free VIC mini mock <Icon name="arrow" /></a>
+    </div>
+    <Consent class="mt-4 max-w-xl text-xs text-mist" />
+  </PageHero>
+
+  <Section tone="navy" class="border-t border-road !pt-12">
+    <MiniMockPromo headingLevel="h2" />
+    <Consent class="mt-6 text-center text-xs text-mist" />
+  </Section>
+
+  <Section tone="white" kicker="How it works" title="Four steps, about 15 minutes">
+    <ol class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {steps.map((s, i) => (
+        <li class="rounded-2xl bg-cloud p-6" data-reveal>
+          <span class="flex size-10 items-center justify-center rounded-full bg-navy font-display font-bold text-yellow">{i + 1}</span>
+          <h3 class="mt-4 text-lg text-navy">{s.t}</h3>
+          <p class="mt-2 text-ink">{s.d}</p>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <Section tone="navy" kicker="Look inside" title="Pages from the NSW mini mock">
+    <PreviewFan product={nsw} />
+  </Section>
+  <Section tone="navy" kicker="Look inside" title="Pages from the VIC mini mock" class="border-t border-road">
+    <PreviewFan product={vic} />
+  </Section>
+
+  <Section tone="cloud">
+    <div class="flex flex-col items-start gap-5 rounded-2xl bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
+      <div class="flex-1">
+        <h2 class="text-2xl text-navy">Ready for the full mock?</h2>
+        <p class="mt-1 text-ink">The full kits score every part of the drive the way the real test does, with a worked example, debrief and progress tracker.</p>
+      </div>
+      <a href="/kits" class="btn-navy">See the state kits <Icon name="arrow" /></a>
+    </div>
+  </Section>
+</Base>

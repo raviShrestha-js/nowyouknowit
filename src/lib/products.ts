@@ -84,8 +84,8 @@ const pick = (slug: string, kind: 'cover' | 'preview') =>
 export const coverImage = (slug: string) => pick(slug, 'cover')[0];
 export const previewImages = (slug: string) => pick(slug, 'preview');
 
+// nsw-kit-product-16x9.png is NOT used: its text says "practice test at home", which breaks the copy rules.
 const heroMap: Record<string, string> = {
-  'nsw-kit': 'nsw-kit-product-16x9',
   'vic-kit': 'vic-kit-product-16x9',
   'nsw-mini-free': 'nsw-mini-product-16x9',
   'vic-mini-free': 'vic-mini-product-16x9',

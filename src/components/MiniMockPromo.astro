@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { freebies, heroImage } from '../lib/products';
+interface Props { headingLevel?: 'h2' | 'h3' }
+const { headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+---
+<div class="grid gap-6 md:grid-cols-2">
+  {freebies.map((f) => {
+    const img = heroImage(f.slug);
+    const st = f.state.toUpperCase();
+    return (
+      <article class="flex flex-col overflow-hidden rounded-2xl border border-road bg-navy-2 text-white" data-reveal>
+        {img && <Image src={img} alt={`Preview of the ${f.name}`} widths={[480, 720, 960]} sizes="(min-width: 768px) 45vw, 92vw" class="aspect-video w-full object-cover" />}
+        <div class="flex flex-1 flex-col p-6">
+          <p class="kicker text-yellow">Free · {st} · {f.pages} pages</p>
+          <H class="mt-2 text-2xl">{f.name}</H>
+          <p class="mt-2 text-mist">{f.summary}</p>
+          <ul class="mt-4 space-y-2 text-sm text-mist">
+            {f.inside.map((i) => <li class="flex gap-2"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-green" />{i}</li>)}
+          </ul>
+          <a href={f.whopUrl} rel="noopener" class="btn-primary mt-6 self-start">Get the free {st} mini mock <Icon name="arrow" /></a>
+        </div>
+      </article>
+    );
+  })}
+</div>

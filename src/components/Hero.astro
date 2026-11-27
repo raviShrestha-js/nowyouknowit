@@ -1,0 +1,105 @@
+---
+import Icon from './Icon.astro';
+---
+<section class="relative overflow-hidden bg-navy text-white">
+  <div class="pointer-events-none absolute inset-x-0 -top-40 mx-auto h-96 max-w-3xl rounded-full bg-yellow/10 blur-3xl" aria-hidden="true"></div>
+  <div class="container-page relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:py-20">
+    <div>
+      <p class="kicker text-yellow">Mock driving tests for learners and supervisors</p>
+      <h1 class="mt-3 text-[2.5rem] leading-[1.05] sm:text-6xl">Know they're ready <span class="text-yellow">before test day.</span></h1>
+      <p class="mt-5 max-w-xl text-lg text-mist sm:text-xl">Printable mock driving tests any full-licence supervisor can run, on your next supervised practice drive.</p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href="#states" class="btn-primary">Find your state's kit <Icon name="arrow" /></a>
+        <a href="/free" class="btn-ghost">Get the free mini mock</a>
+      </div>
+      <ul class="mt-8 grid gap-2 text-sm text-mist sm:grid-cols-2">
+        <li class="flex items-center gap-2"><Icon name="check" class="size-4 text-green" /> Built on the published test standards</li>
+        <li class="flex items-center gap-2"><Icon name="check" class="size-4 text-green" /> Print the score sheets as often as you like</li>
+        <li class="flex items-center gap-2"><Icon name="check" class="size-4 text-green" /> Written for parents, not instructors</li>
+        <li class="flex items-center gap-2"><Icon name="check" class="size-4 text-green" /> Delivered by secure checkout (Whop)</li>
+      </ul>
+    </div>
+
+    <!-- Road scrolls toward the viewer, then the yellow L plate flips into a red P plate. -->
+    <div class="hero-art relative mx-auto aspect-[5/4] w-full max-w-md lg:max-w-none" role="img" aria-label="Illustration: a road heading toward you, and a learner L plate turning into a P plate">
+      <div class="absolute inset-x-0 bottom-0 h-[78%] overflow-hidden [perspective:420px]">
+        <div class="hero-road absolute inset-x-[8%] -top-[40%] bottom-0 origin-bottom bg-road [mask-image:linear-gradient(to_top,#000_75%,transparent)]"></div>
+      </div>
+      <div class="absolute inset-x-0 top-[18%] mx-auto h-24 w-2/3 rounded-full bg-yellow/20 blur-2xl"></div>
+      <div class="plate-wrap absolute top-[6%] left-1/2 w-[38%] -translate-x-1/2 [perspective:800px]">
+        <div class="plate relative aspect-square w-full [transform-style:preserve-3d]">
+          <div class="absolute inset-0 flex items-center justify-center rounded-2xl border-[6px] border-navy bg-yellow font-display text-[clamp(4rem,12vw,7rem)] font-extrabold text-navy shadow-2xl [backface-visibility:hidden]">L</div>
+          <div class="absolute inset-0 flex items-center justify-center rounded-2xl border-[6px] border-red bg-white font-display text-[clamp(4rem,12vw,7rem)] font-extrabold text-red shadow-2xl [backface-visibility:hidden] [transform:rotateY(180deg)]">P</div>
+        </div>
+      </div>
+      <div class="absolute bottom-[8%] left-[6%] rounded-xl bg-white px-3 py-2 text-navy shadow-xl">
+        <p class="text-[11px] font-bold tracking-wider text-slate-ink uppercase">Mock score</p>
+        <p class="font-display text-2xl font-extrabold">92%</p>
+      </div>
+      <div class="absolute right-[6%] bottom-[16%] flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-bold text-navy shadow-xl">
+        <span class="flex size-6 items-center justify-center rounded-full bg-green text-white"><Icon name="check" class="size-4" /></span> No fail items
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-road {
+    transform: rotateX(58deg);
+    background-image:
+      repeating-linear-gradient(to bottom, var(--color-yellow) 0 60px, transparent 60px 120px),
+      linear-gradient(90deg, #ffffff26 0 3%, transparent 3% 97%, #ffffff26 97%);
+    background-size:
+      10px 100%,
+      100% 100%;
+    background-position:
+      center 0,
+      0 0;
+    background-repeat: repeat-y, no-repeat;
+    animation: road 1s linear 2 both;
+  }
+  @keyframes road {
+    to {
+      background-position:
+        center 120px,
+        0 0;
+    }
+  }
+  .plate {
+    transform: rotate(-6deg);
+    animation: flip 0.8s cubic-bezier(0.5, 0, 0.2, 1) 1.6s both;
+  }
+  @keyframes flip {
+    from {
+      transform: rotateY(0) rotate(-6deg);
+    }
+    to {
+      transform: rotateY(180deg) rotate(6deg);
+    }
+  }
+  .plate-wrap {
+    animation: rise 1.2s ease-out both;
+  }
+  @keyframes rise {
+    from {
+      translate: -50% 18px;
+      scale: 0.9;
+      opacity: 0;
+    }
+    to {
+      translate: -50% 0;
+      scale: 1;
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-road,
+    .plate-wrap {
+      animation: none;
+    }
+    .plate {
+      animation: none;
+      transform: rotateY(180deg) rotate(6deg);
+    }
+  }
+</style>

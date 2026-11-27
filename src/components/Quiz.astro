@@ -1,0 +1,202 @@
+---
+/*
+  "Would your learner pass?" — 5 questions about the NSW driving test.
+  Uses ONLY these verified facts from the brief:
+   - Pass mark: 90% or more AND no fail items
+   - One fail item = a fail, however high the score (the test continues, but the result is a fail)
+   - An immediate fail (e.g. obviously dangerous driving) ends the test on the spot
+   - Repeatedly missing head checks is a fail item
+   - You should signal left when exiting a roundabout (if practical)
+  Works without JS: every question has a "Show answer" fallback.
+*/
+import Icon from './Icon.astro';
+
+const questions = [
+  {
+    q: 'Your learner scores 92% on their NSW driving test, but makes one fail item. Do they pass?',
+    options: ['Yes, 92% is over the pass mark', 'No, it’s a fail'],
+    answer: 1,
+    why: 'To pass, you need 90% or more and no fail items. One fail item means a fail, however high the score.',
+  },
+  {
+    q: 'Your learner makes a fail item halfway through the test. What happens next?',
+    options: ['The test ends on the spot', 'The test continues, but the result is a fail'],
+    answer: 1,
+    why: 'A fail item doesn’t stop the test. Your learner keeps driving, but the result is already a fail.',
+  },
+  {
+    q: 'Which of these ends the NSW driving test on the spot?',
+    options: ['Any fail item', 'An immediate fail, such as obviously dangerous driving'],
+    answer: 1,
+    why: 'Only an immediate fail, such as obviously dangerous driving, ends the test on the spot.',
+  },
+  {
+    q: 'Your learner keeps forgetting head checks. Is that just a few lost points?',
+    options: ['Yes, it only costs points', 'No, repeatedly missing head checks is a fail item'],
+    answer: 1,
+    why: 'Repeatedly missing head checks is a fail item, so it can fail the test on its own.',
+  },
+  {
+    q: 'Leaving a roundabout, should your learner signal left?',
+    options: ['Yes, if it’s practical', 'No, you only signal when entering'],
+    answer: 0,
+    why: 'You should signal left when exiting a roundabout, if it’s practical to do so.',
+  },
+];
+---
+<div class="quiz mx-auto max-w-2xl" data-quiz>
+  <div class="mb-4 flex items-center justify-between text-sm font-semibold text-slate-ink">
+    <span data-progress-label>5 quick questions</span>
+    <span data-score-label></span>
+  </div>
+  <div class="mb-6 h-2 overflow-hidden rounded-full bg-mist" aria-hidden="true"><div class="h-full w-0 rounded-full bg-yellow transition-all duration-500" data-bar></div></div>
+
+  <ol class="space-y-6">
+    {questions.map((item, i) => (
+      <li class="quiz-q rounded-2xl border border-navy/10 bg-white p-5 shadow-sm sm:p-6" data-q={i} data-answer={item.answer}>
+        <fieldset>
+          <legend class="font-display text-lg font-bold text-navy"><span class="text-gold-ink">Q{i + 1}.</span> {item.q}</legend>
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            {item.options.map((o, j) => (
+              <button type="button" data-option={j}
+                class="option flex min-h-12 items-center gap-3 rounded-xl border-2 border-navy/15 bg-white px-4 py-3 text-left font-semibold text-ink transition hover:border-navy disabled:cursor-default">
+                <span class="mark flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-navy/20 text-white"></span>{o}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <p class="feedback mt-4 hidden rounded-xl p-4 text-sm font-semibold" role="status"></p>
+        <details class="nojs-answer mt-4 text-sm">
+          <summary class="cursor-pointer font-semibold text-navy">Show answer</summary>
+          <p class="mt-2 text-ink"><strong>{item.options[item.answer]}.</strong> {item.why}</p>
+        </details>
+        <template data-why>{item.why}</template>
+      </li>
+    ))}
+  </ol>
+
+  <div class="result mt-8 hidden rounded-2xl bg-navy p-6 text-white sm:p-8" data-result tabindex="-1">
+    <p class="kicker text-yellow">Your result</p>
+    <p class="mt-2 font-display text-3xl font-extrabold" data-result-title></p>
+    <p class="mt-3 text-mist" data-result-text></p>
+    <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+      <a href="/free" class="btn-primary">Get the free mini mock <Icon name="arrow" /></a>
+      <button type="button" class="btn-ghost" data-restart>Try again</button>
+    </div>
+  </div>
+  <p class="mt-4 text-xs text-slate-ink">Based on the NSW driving test standards. Rules can change, so check the Transport for NSW website before test day.</p>
+</div>
+
+<style>
+  .js .nojs-answer {
+    display: none;
+  }
+  .option.correct {
+    border-color: var(--color-green);
+    background: #e9f7ef;
+  }
+  .option.correct .mark {
+    background: var(--color-green);
+    border-color: var(--color-green);
+  }
+  .option.wrong {
+    border-color: var(--color-red);
+    background: #fdeced;
+  }
+  .option.wrong .mark {
+    background: var(--color-red);
+    border-color: var(--color-red);
+  }
+  .feedback.good {
+    background: #e9f7ef;
+    color: var(--color-green-ink);
+  }
+  .feedback.bad {
+    background: #fdeced;
+    color: var(--color-red-ink);
+  }
+</style>
+
+<script>
+  const tick = '<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const cross = '<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+
+  document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((quiz) => {
+    const qs = Array.from(quiz.querySelectorAll<HTMLElement>('[data-q]'));
+    const bar = quiz.querySelector<HTMLElement>('[data-bar]')!;
+    const progress = quiz.querySelector<HTMLElement>('[data-progress-label]')!;
+    const scoreLabel = quiz.querySelector<HTMLElement>('[data-score-label]')!;
+    const result = quiz.querySelector<HTMLElement>('[data-result]')!;
+    let answered = 0;
+    let correct = 0;
+
+    const update = () => {
+      bar.style.width = `${(answered / qs.length) * 100}%`;
+      progress.textContent = `${answered} of ${qs.length} answered`;
+      scoreLabel.textContent = answered ? `${correct} correct` : '';
+    };
+
+    const finish = () => {
+      const title = quiz.querySelector('[data-result-title]')!;
+      const text = quiz.querySelector('[data-result-text]')!;
+      title.textContent = `${correct} out of ${qs.length}`;
+      text.textContent =
+        correct === qs.length
+          ? 'Great work. You know how the NSW test is scored. Now see how your learner goes on a real supervised drive with the free mini mock.'
+          : correct >= 3
+            ? 'Close. A few of these catch out experienced drivers. Run the free mini mock on your next supervised drive to see where your learner stands.'
+            : 'These rules catch a lot of people out, including experienced drivers. The free mini mock walks you through how a drive is scored.';
+      result.classList.remove('hidden');
+      result.focus({ preventScroll: true });
+      result.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    };
+
+    qs.forEach((q) => {
+      const answer = Number(q.dataset.answer);
+      const why = q.querySelector('template')!.innerHTML;
+      const feedback = q.querySelector<HTMLElement>('.feedback')!;
+      const options = Array.from(q.querySelectorAll<HTMLButtonElement>('[data-option]'));
+      options.forEach((btn) =>
+        btn.addEventListener('click', () => {
+          const picked = Number(btn.dataset.option);
+          const ok = picked === answer;
+          options.forEach((o) => {
+            o.disabled = true;
+            const n = Number(o.dataset.option);
+            if (n === answer) {
+              o.classList.add('correct');
+              o.querySelector('.mark')!.innerHTML = tick;
+            } else if (n === picked) {
+              o.classList.add('wrong');
+              o.querySelector('.mark')!.innerHTML = cross;
+            }
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          feedback.className = `feedback mt-4 rounded-xl p-4 text-sm font-semibold ${ok ? 'good' : 'bad'}`;
+          feedback.textContent = `${ok ? 'Correct.' : 'Not quite.'} ${why}`;
+          answered++;
+          if (ok) correct++;
+          update();
+          if (answered === qs.length) finish();
+        }),
+      );
+    });
+
+    quiz.querySelector('[data-restart]')!.addEventListener('click', () => {
+      answered = 0;
+      correct = 0;
+      qs.forEach((q) => {
+        q.querySelector('.feedback')!.className = 'feedback mt-4 hidden rounded-xl p-4 text-sm font-semibold';
+        q.querySelectorAll<HTMLButtonElement>('[data-option]').forEach((o) => {
+          o.disabled = false;
+          o.classList.remove('correct', 'wrong');
+          o.removeAttribute('aria-pressed');
+          o.querySelector('.mark')!.innerHTML = '';
+        });
+      });
+      result.classList.add('hidden');
+      update();
+      qs[0].querySelector<HTMLButtonElement>('[data-option]')!.focus();
+    });
+  });
+</script>

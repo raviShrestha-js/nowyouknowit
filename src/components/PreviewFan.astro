@@ -1,0 +1,88 @@
+---
+// Real sample pages, fanned out. Tap/click one to see it full size.
+import { Image, getImage } from 'astro:assets';
+import Icon from './Icon.astro';
+import { type Product, previewImages, coverImage } from '../lib/products';
+interface Props { product: Product }
+const { product } = Astro.props;
+const pages = [coverImage(product.slug), ...previewImages(product.slug)].filter(Boolean);
+const large = await Promise.all(pages.map((p) => getImage({ src: p, width: 1100, format: 'webp' })));
+const n = pages.length;
+const id = `preview-${product.slug}`;
+---
+<div class="preview-fan" data-fan>
+  <ul class="relative mx-auto flex h-[22rem] max-w-3xl items-end justify-center sm:h-[28rem]">
+    {pages.map((img, i) => {
+      const mid = (n - 1) / 2;
+      const offset = i - mid;
+      return (
+        <li class="fan-item absolute bottom-2 w-[42%] max-w-[15rem] origin-bottom transition duration-300 sm:w-[30%]"
+          style={`--r:${offset * 7}deg; --x:${offset * 22}%; --y:${Math.abs(offset) * 10}px; z-index:${10 - Math.abs(Math.round(offset))}`}>
+          <button type="button" class="block w-full overflow-hidden rounded-lg bg-white shadow-2xl ring-1 ring-black/10" data-open={i}
+            aria-label={i === 0 ? `Enlarge the cover of the ${product.name}` : `Enlarge sample page ${i} of the ${product.name}`}>
+            <Image src={img} alt={i === 0 ? `Cover of the ${product.name}` : `Sample page from the ${product.name}`} widths={[240, 360, 480]} sizes="(min-width: 640px) 240px, 42vw" class="aspect-[707/1000] w-full object-cover object-top" />
+          </button>
+        </li>
+      );
+    })}
+  </ul>
+  <p class="mt-4 flex items-center justify-center gap-2 text-sm text-mist"><Icon name="zoom" class="size-4" /> Tap a page to see it up close</p>
+
+  <dialog id={id} class="m-auto max-h-[92dvh] w-[min(46rem,94vw)] rounded-2xl bg-white p-0 backdrop:bg-navy/85" aria-label={`Pages from the ${product.name}`}>
+    <div class="flex items-center justify-between gap-2 border-b border-navy/10 px-4 py-2">
+      <p class="text-sm font-bold text-navy" data-caption></p>
+      <div class="flex gap-1">
+        <button type="button" class="flex size-11 items-center justify-center rounded-lg text-navy hover:bg-cloud" data-prev aria-label="Previous page"><Icon name="arrow" class="size-5 rotate-180" /></button>
+        <button type="button" class="flex size-11 items-center justify-center rounded-lg text-navy hover:bg-cloud" data-next aria-label="Next page"><Icon name="arrow" class="size-5" /></button>
+        <button type="button" class="flex size-11 items-center justify-center rounded-lg text-navy hover:bg-cloud" data-close aria-label="Close"><Icon name="x" class="size-5" /></button>
+      </div>
+    </div>
+    <img data-large alt="" class="mx-auto block max-h-[calc(92dvh-3.75rem)] w-auto" width="1100" height="1556" data-srcs={JSON.stringify(large.map((l) => l.src))} data-name={product.name} />
+  </dialog>
+</div>
+
+<style>
+  .fan-item {
+    transform: translateX(var(--x)) translateY(var(--y)) rotate(var(--r));
+  }
+  .fan-item:hover,
+  .fan-item:focus-within {
+    transform: translateX(var(--x)) translateY(calc(var(--y) - 14px)) rotate(var(--r)) scale(1.04);
+    z-index: 20 !important;
+  }
+  @media (max-width: 639px) {
+    .fan-item {
+      transform: translateX(calc(var(--x) * 0.8)) translateY(var(--y)) rotate(calc(var(--r) * 0.8));
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fan]').forEach((fan) => {
+    const dialog = fan.querySelector('dialog')!;
+    const img = dialog.querySelector<HTMLImageElement>('[data-large]')!;
+    const caption = dialog.querySelector<HTMLElement>('[data-caption]')!;
+    const srcs: string[] = JSON.parse(img.dataset.srcs!);
+    let i = 0;
+    const show = (n: number) => {
+      i = (n + srcs.length) % srcs.length;
+      img.src = srcs[i];
+      img.alt = i === 0 ? `Cover of the ${img.dataset.name}` : `Sample page ${i} from the ${img.dataset.name}`;
+      caption.textContent = i === 0 ? 'Cover' : `Sample page ${i} of ${srcs.length - 1}`;
+    };
+    fan.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) =>
+      b.addEventListener('click', () => {
+        show(Number(b.dataset.open));
+        dialog.showModal();
+      }),
+    );
+    dialog.querySelector('[data-prev]')!.addEventListener('click', () => show(i - 1));
+    dialog.querySelector('[data-next]')!.addEventListener('click', () => show(i + 1));
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(i + 1);
+      if (e.key === 'ArrowLeft') show(i - 1);
+    });
+  });
+</script>

@@ -1,0 +1,88 @@
+{
+  "_readme": "FAQs. 'home: true' items also show on the home page. Plain English, Australian spelling. Follow the copy rules: never 'official' for our products, never promise a pass, never 'at home' for practice tests.",
+  "groups": [
+    {
+      "title": "About the kits",
+      "items": [
+        {
+          "q": "What is a mock driving test kit?",
+          "a": "A printable PDF that lets any full-licence supervisor, usually a parent, run a realistic practice driving test with their learner on a normal supervised practice drive. You score the drive against the published test standards for your state, then use the debrief page to see exactly what to practise next.",
+          "home": true
+        },
+        {
+          "q": "Is this the real test, or made by the government?",
+          "a": "No. It's an independent practice resource, built on the published test standards for each state. Now You Know It isn't affiliated with or endorsed by Transport for NSW, VicRoads or any state road authority. Always check your state's transport website for the current test rules.",
+          "home": true
+        },
+        {
+          "q": "Will a good mock result mean my learner passes?",
+          "a": "No one can promise that, and a mock result doesn't guarantee a test result. What a mock does is show you where your learner stands today and which habits to work on, so they can walk into test day ready.",
+          "home": true
+        },
+        {
+          "q": "Which states do you have kits for?",
+          "a": "There's a kit for NSW, VIC, QLD, WA, SA, TAS and NT, each built for how that state's test works. The ACT is coming soon. Each kit page shows whether that kit is available to buy yet.",
+          "home": true
+        },
+        {
+          "q": "Do I need any experience to run the mock test?",
+          "a": "No. The kit is written for supervisors, not instructors. The guided score sheet tells you what to check, and the examiner script gives you the words to say. If you can supervise a learner, you can run a mock."
+        }
+      ]
+    },
+    {
+      "title": "Running a mock test safely",
+      "items": [
+        {
+          "q": "Who can run the mock test?",
+          "a": "Any supervisor with a full licence. Your learner drives exactly as they would on any supervised practice drive, with L plates and all their usual learner licence conditions.",
+          "home": true
+        },
+        {
+          "q": "How do I score while I'm supervising?",
+          "a": "Supervising always comes first. Never write or look at a sheet when it would take your attention off the road. Note things at safe stops, or ask a passenger in the back seat to do the scoring."
+        },
+        {
+          "q": "Does this replace driving lessons?",
+          "a": "No. Lessons with a qualified driving instructor are still worth it. A mock kit helps you get more out of the supervised drives in between, and see whether your learner is ready before you pay for a test."
+        }
+      ]
+    },
+    {
+      "title": "Buying and downloading",
+      "items": [
+        {
+          "q": "How do I get my kit after I pay?",
+          "a": "Kits are sold and delivered through Whop, our secure checkout. Your PDF is delivered electronically after payment, usually straight away.",
+          "home": true
+        },
+        {
+          "q": "Can I print it more than once?",
+          "a": "Yes. Print the score sheets as many times as you need for your own household, for example for every learner you supervise."
+        },
+        {
+          "q": "Can I share the kit with friends or my driving school?",
+          "a": "The standard licence covers your own household. Please don't share or upload the files. If you're a driving instructor or school and want to use a kit with your students, contact us about a commercial licence."
+        },
+        {
+          "q": "What if the file doesn't work, or I bought the wrong kit?",
+          "a": "If a file is faulty or won't open, we'll fix it or refund you. If you bought the wrong kit or bought one twice, contact us within 14 days and we'll do our best to help. Your rights under the Australian Consumer Law always apply. See our Return Policy for the details."
+        }
+      ]
+    },
+    {
+      "title": "Costs",
+      "items": [
+        {
+          "q": "How much does a driving test cost in NSW?",
+          "a": "From 1 July 2026, the NSW driving test fee is $72 per attempt (source: nsw.gov.au). If your learner isn't ready, a failed attempt also means waiting to rebook.",
+          "home": true
+        },
+        {
+          "q": "How does this compare with an instructor's mock test?",
+          "a": "An instructor mock test is around $70–95 a session (typical Sydney rates) and is great value for expert feedback. A kit lets you run as many practice mocks as you like on your usual supervised drives, so you can book an instructor's mock, or the real test, when your learner is closer to ready."
+        }
+      ]
+    }
+  ]
+}
