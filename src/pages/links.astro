@@ -1,0 +1,51 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+import links from '../data/links.json';
+import logo from '../assets/brand/now-you-know-it-logo.png';
+import { getProduct } from '../lib/products';
+
+const buttons = links.buttons.map((b: any) => {
+  const href = b.product ? getProduct(b.product).whopUrl : b.href;
+  const external = /^https?:/.test(href) || b.product;
+  return { ...b, href, external };
+});
+---
+<Base title="Now You Know It: links" description="Free mini mock driving tests, state mock test kits and guides for learners and supervisors." bare canonicalPath="/links">
+  <div class="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center px-4 pt-10 pb-8">
+    <Image src={logo} alt="Now You Know It" width={96} height={96} class="size-24 rounded-[22px]" loading="eager" fetchpriority="high" />
+    <h1 class="mt-4 font-display text-2xl font-extrabold">Now You Know It</h1>
+    <p class="mt-1 text-center text-mist">{links.bio}</p>
+
+    <ul class="mt-7 flex w-full flex-col gap-3">
+      {buttons.map((b) => (
+        <li>
+          <a href={b.href} {...(b.external ? { rel: 'noopener' } : {})}
+            class:list={[
+              'flex min-h-14 w-full items-center gap-3 rounded-2xl px-5 py-3 font-display text-base font-bold transition active:scale-[0.99]',
+              b.style === 'primary' ? 'bg-yellow text-navy hover:brightness-105' : 'border border-road bg-navy-2 text-white hover:border-yellow',
+            ]}>
+            <span aria-hidden="true" class="text-xl leading-none">{b.emoji}</span>
+            <span class="flex-1">{b.label.replace(/-/g, "\u2011")}</span>
+            <Icon name="arrow" class="size-5 shrink-0 opacity-70" />
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="mt-6 flex items-center justify-center gap-3">
+      <a href={site.socials.instagram} class="flex size-12 items-center justify-center rounded-full border border-road bg-navy-2 hover:border-yellow hover:text-yellow" aria-label="Instagram"><Icon name="instagram" class="size-6" /></a>
+      <a href={site.socials.tiktok} class="flex size-12 items-center justify-center rounded-full border border-road bg-navy-2 hover:border-yellow hover:text-yellow" aria-label="TikTok"><Icon name="tiktok" class="size-6" /></a>
+    </div>
+    <a href={`mailto:${site.supportEmail}`} class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-mist hover:text-yellow">
+      <span aria-hidden="true">✉️</span> Email support
+    </a>
+
+    <p class="mt-auto pt-10 text-center text-xs text-slate">
+      <a href="/" class="font-semibold text-mist underline underline-offset-2 hover:text-yellow">nowyouknowit.com.au</a><br />
+      Independent practice resources. Not affiliated with any state road authority.
+    </p>
+  </div>
+</Base>

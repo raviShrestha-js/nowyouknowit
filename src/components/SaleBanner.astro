@@ -1,0 +1,30 @@
+---
+import site from '../data/site.json';
+const b = site.saleBanner;
+const endsAt = new Date(b.endsAt);
+// Hidden if switched off or already over at build time. A tiny script also hides it
+// in the browser once the end date passes, even if the site hasn't been rebuilt.
+const show = b.enabled && endsAt.getTime() > Date.now();
+const endText = endsAt.toLocaleString('en-AU', { timeZone: 'Australia/Sydney', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+---
+{
+  show && (
+    <div id="sale-banner" data-ends={endsAt.toISOString()} class="bg-yellow text-navy">
+      <a href={b.href} class="container-page flex min-h-11 flex-wrap items-center justify-center gap-x-2 py-2 text-center text-sm font-bold">
+        <span>{b.text}</span>
+        <span class="font-semibold">Ends {endText} (Sydney time).</span>
+        <span class="underline underline-offset-2">Shop now</span>
+      </a>
+    </div>
+  )
+}
+{
+  show && (
+    <script is:inline>
+      (function () {
+        var el = document.getElementById('sale-banner');
+        if (el && new Date(el.dataset.ends).getTime() <= Date.now()) el.remove();
+      })();
+    </script>
+  )
+}

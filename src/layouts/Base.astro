@@ -1,0 +1,110 @@
+---
+import '../styles/global.css';
+import site from '../data/site.json';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SaleBanner from '../components/SaleBanner.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+  jsonLd?: object | object[];
+  /** Bare layout with no header/footer (used by /links). */
+  bare?: boolean;
+  /** Path for canonical; defaults to current path. */
+  canonicalPath?: string;
+}
+
+const { title, description = site.description, image = '/share-image.png', noindex = false, jsonLd, bare = false, canonicalPath } = Astro.props;
+
+const path = canonicalPath ?? Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') ?? '';
+const canonical = new URL(path || '/', site.url).href;
+const ogImage = new URL(image, site.url).href;
+const fullTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#0E1A3A" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_AU" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    {
+      site.analytics.cloudflareToken && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: site.analytics.cloudflareToken })}
+        />
+      )
+    }
+  </head>
+  <body class={bare ? 'min-h-dvh bg-navy text-white' : 'flex min-h-dvh flex-col'}>
+    <a href="#main" class="sr-only z-50 rounded-lg bg-yellow px-4 py-2 font-bold text-navy focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
+    <SaleBanner />
+    {!bare && <Header />}
+    <main id="main" class={bare ? '' : 'flex-1'}>
+      <slot />
+    </main>
+    {!bare && <Footer />}
+
+    <script>
+      // Scroll reveal. Content is visible without JS; this only adds a gentle fade/slide.
+      const els = document.querySelectorAll('[data-reveal]');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (els.length && 'IntersectionObserver' in window && !reduce) {
+        document.documentElement.classList.add('js-reveal');
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-visible');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        els.forEach((el) => {
+          // Anything already on screen shows immediately.
+          if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-visible');
+          else io.observe(el);
+        });
+      }
+    </script>
+  </body>
+</html>

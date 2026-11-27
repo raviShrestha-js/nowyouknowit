@@ -1,0 +1,25 @@
+---
+/*
+  MailerLite embedded form.
+  Paste the HTML embed code from MailerLite (Forms → Embedded forms → your form → "HTML code")
+  into src/data/site.json → mailerlite.embedHtml. Until then, this shows a link to the free
+  mini mock (which also collects emails, through Whop) instead of a form that doesn't work.
+*/
+import site from '../data/site.json';
+import Consent from './Consent.astro';
+interface Props { dark?: boolean }
+const { dark = true } = Astro.props;
+const embed = site.mailerlite.embedHtml?.trim();
+---
+<div>
+  <h2 class:list={['font-display text-lg font-bold', dark ? 'text-white' : 'text-navy']}>Get road rule tips by email</h2>
+  <p class:list={['mt-1 text-sm', dark ? 'text-mist' : 'text-slate-ink']}>Short, useful tips for learners and supervisors. No spam.</p>
+  {
+    embed ? (
+      <div class="ml-embed mt-3" set:html={embed} />
+    ) : (
+      <a href="/free" class="btn-primary mt-3 text-sm">Get the free mini mock</a>
+    )
+  }
+  <Consent class:list={['mt-3 text-xs', dark ? 'text-mist' : 'text-slate-ink']} />
+</div>

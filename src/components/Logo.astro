@@ -1,0 +1,9 @@
+---
+import { Image } from 'astro:assets';
+import badge from '../assets/brand/now-you-know-it-logo-email.png';
+import onLight from '../assets/brand/now-you-know-it-logo-horizontal-large.png';
+interface Props { variant?: 'badge' | 'light'; class?: string; eager?: boolean }
+const { variant = 'badge', class: cls = 'h-10 w-auto', eager = false } = Astro.props;
+const src = variant === 'light' ? onLight : badge;
+---
+<Image src={src} alt="Now You Know It" class={cls} height={96} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />

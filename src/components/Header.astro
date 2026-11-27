@@ -1,0 +1,40 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+const nav = [
+  { href: '/kits', label: 'State kits' },
+  { href: '/free', label: 'Free mini mock' },
+  { href: '/guides', label: 'Guides' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/about', label: 'About' },
+];
+const here = Astro.url.pathname.replace(/\.html$/, '');
+const isActive = (href: string) => here === href || here.startsWith(href + '/');
+---
+<header class="sticky top-0 z-40 border-b border-white/10 bg-navy/95 text-white backdrop-blur">
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a href="/" class="-ml-1 flex shrink-0 items-center rounded-lg p-1" aria-label="Now You Know It home">
+      <Logo class="h-9 w-auto sm:h-10" eager />
+    </a>
+    <nav aria-label="Main" class="hidden items-center gap-1 lg:flex">
+      {nav.map((n) => (
+        <a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}
+          class:list={['rounded-lg px-3 py-2 text-sm font-semibold transition hover:text-yellow', isActive(n.href) ? 'text-yellow' : 'text-mist']}>{n.label}</a>
+      ))}
+      <a href="/kits" class="btn-primary ml-2 min-h-10 px-4 py-2 text-sm">Find your state's kit</a>
+    </nav>
+    <details class="group relative lg:hidden">
+      <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-lg border border-road [&::-webkit-details-marker]:hidden" aria-label="Menu">
+        <Icon name="menu" class="size-6 group-open:hidden" />
+        <Icon name="x" class="hidden size-6 group-open:block" />
+      </summary>
+      <nav aria-label="Main" class="absolute top-14 right-0 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-road bg-navy-2 p-2 shadow-2xl">
+        {nav.map((n) => (
+          <a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}
+            class:list={['flex min-h-12 items-center rounded-xl px-4 font-semibold hover:bg-road', isActive(n.href) ? 'text-yellow' : 'text-white']}>{n.label}</a>
+        ))}
+        <a href="/kits" class="btn-primary mt-2 w-full">Find your state's kit</a>
+      </nav>
+    </details>
+  </div>
+</header>
