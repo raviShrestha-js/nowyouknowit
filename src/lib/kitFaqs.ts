@@ -10,7 +10,7 @@ export function productFaqs(p: Product): QA[] {
     return [
       { q: 'What format is it?', a: `A ${p.pages}-page printable PDF. You can read it on screen or print it.` },
       { q: 'How do I get it after I pay?', a: 'It’s sold and delivered through Whop, our secure checkout. Your PDF is delivered electronically after payment, usually straight away.' },
-      { q: 'Are the rules in it up to date?', a: 'We work to keep every guide current, but road rules, fines and test procedures change. Always check the Transport for NSW website before relying on a rule.' },
+      { q: 'Are the rules in it up to date?', a: 'We work to keep every guide current, but road rules, fines and test procedures change. Always check your state’s transport website before relying on a rule.' },
       { q: 'Can I share it?', a: 'The standard licence covers your own household. Please don’t share or upload the files.' },
     ];
   }

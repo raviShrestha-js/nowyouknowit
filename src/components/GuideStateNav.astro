@@ -1,0 +1,32 @@
+---
+// State filter for guides. States with guides are links; the rest show "soon".
+import { STATES, guidesForState } from '../lib/products';
+interface Props { current?: string }
+const { current = 'all' } = Astro.props;
+const chip = 'inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-sm font-bold';
+---
+<nav aria-label="Guides by state">
+  <ul class="flex flex-wrap gap-2">
+    <li>
+      <a href="/guides" aria-current={current === 'all' ? 'page' : undefined}
+        class:list={[chip, current === 'all' ? 'border-yellow bg-yellow text-navy' : 'border-road bg-navy-2 text-white hover:border-yellow']}>All states</a>
+    </li>
+    {STATES.map((s) => {
+      const count = guidesForState(s.code).length;
+      return (
+        <li>
+          {count > 0 ? (
+            <a href={`/guides/${s.code}`} aria-current={current === s.code ? 'page' : undefined}
+              class:list={[chip, current === s.code ? 'border-yellow bg-yellow text-navy' : 'border-road bg-navy-2 text-white hover:border-yellow']}>
+              {s.short}<span class="ml-1.5 text-xs font-semibold opacity-80">{count}</span>
+            </a>
+          ) : (
+            <span class:list={[chip, 'border-road/60 text-mist']} title={`${s.name} guides coming soon`}>
+              {s.short}<span class="ml-1 text-xs font-semibold">soon</span>
+            </span>
+          )}
+        </li>
+      );
+    })}
+  </ul>
+</nav>

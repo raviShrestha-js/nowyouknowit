@@ -26,6 +26,13 @@
   status = 200
   force = true
 
+# State guide pages (guides/nsw.html) sit next to folders (guides/nsw/) too.
+[[redirects]]
+  from = "/guides/:state"
+  to = "/guides/:state.html"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/kits/"
   to = "/kits"

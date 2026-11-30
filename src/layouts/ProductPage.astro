@@ -9,7 +9,7 @@ import Disclaimer from '../components/Disclaimer.astro';
 import Reviews from '../components/Reviews.astro';
 import ProductCard from '../components/ProductCard.astro';
 import site from '../data/site.json';
-import { type Product, coverImage, heroImage, isAvailable, formatPrice, stateInfo, freebies, kits, guides, productUrl } from '../lib/products';
+import { type Product, coverImage, heroImage, isAvailable, formatPrice, stateInfo, freebies, kits, guides, productUrl, guidesForState } from '../lib/products';
 import { faqJsonLd } from '../lib/faq';
 
 interface Props { product: Product; faqs: { q: string; a: string }[] }
@@ -23,14 +23,17 @@ const isKit = p.type === 'kit';
 const freeForState = freebies.find((f) => f.state === p.state);
 const url = new URL(productUrl(p), site.url).href;
 
+// Guides: same state first, then others. Kits: other states that are on sale.
 const related = isKit
   ? kits.filter((k) => k.slug !== p.slug && isAvailable(k)).slice(0, 3)
-  : guides.filter((g) => g.slug !== p.slug).slice(0, 3);
+  : [...guidesForState(p.state), ...guides.filter((g) => g.state !== p.state)].filter((g) => g.slug !== p.slug).slice(0, 3);
+const stateGuides = isKit ? guidesForState(p.state) : [];
 
 const crumbs = [
   { name: 'Home', href: '/' },
-  isKit ? { name: 'State kits', href: '/kits' } : { name: 'Guides', href: '/guides' },
-  { name: isKit ? st.short : p.name, href: productUrl(p) },
+  ...(isKit
+    ? [{ name: 'State kits', href: '/kits' }, { name: st.short, href: productUrl(p) }]
+    : [{ name: 'Guides', href: '/guides' }, { name: st.short, href: `/guides/${p.state}` }, { name: p.name, href: productUrl(p) }]),
 ];
 
 const ld: object[] = [
@@ -144,7 +147,7 @@ const buyLabel = isKit ? 'Get the kit' : 'Get the guide';
           ) : (
             <>
               <li class="flex gap-2"><Icon name="print" class="mt-0.5 size-5 shrink-0 text-gold-ink" />A printable PDF, delivered through Whop after you pay.</li>
-              <li class="flex gap-2"><Icon name="book" class="mt-0.5 size-5 shrink-0 text-gold-ink" />Independent resource. Always check current rules on the Transport for NSW website.</li>
+              <li class="flex gap-2"><Icon name="book" class="mt-0.5 size-5 shrink-0 text-gold-ink" />Independent resource, written for {st.name}. Always check current rules on your state's transport website.</li>
             </>
           )}
         </ul>
@@ -171,8 +174,17 @@ const buyLabel = isKit ? 'Get the kit' : 'Get the guide';
     <div class="max-w-3xl"><Faq extra={faqs} /></div>
   </Section>
 
+  {stateGuides.length > 0 && (
+    <Section tone="white" kicker={`${st.short} guides`} title={`Guides for ${st.short} learners and parents`}>
+      <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+        {stateGuides.slice(0, 3).map((g) => <div class="flex" data-reveal><ProductCard product={g} /></div>)}
+      </div>
+      {stateGuides.length > 3 && <p class="mt-6"><a href={`/guides/${p.state}`} class="inline-flex min-h-11 items-center gap-1 font-bold text-navy underline decoration-gold underline-offset-4">All {stateGuides.length} {st.short} guides <Icon name="arrow" class="size-4" /></a></p>}
+    </Section>
+  )}
+
   {related.length > 0 && (
-    <Section tone="cloud" kicker={isKit ? 'Other states' : 'More guides'} title={isKit ? 'Kits for other states' : 'You might also like'}>
+    <Section tone="cloud" kicker={isKit ? 'Other states' : 'More guides'} title={isKit ? "Kits for other states" : "You might also like"}>
       <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
         {related.map((r) => <div class="flex" data-reveal><ProductCard product={r} /></div>)}
       </div>

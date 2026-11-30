@@ -66,11 +66,18 @@ export const isAvailable = (p: Product) => hasPrice(p);
 
 export const formatPrice = (n: number) => (n === 0 ? 'Free' : `A$${n.toFixed(2)}`);
 
+/** Guide URL part: the slug without its state prefix, e.g. "nsw-hpt-guide" -> "hpt-guide". */
+export const guidePathPart = (p: Product) => p.slug.replace(new RegExp(`^${p.state}-`), '');
+
 export const productUrl = (p: Product) => {
   if (p.type === 'kit') return `/kits/${p.state}`;
   if (p.type === 'free') return '/free';
-  return `/guides/${p.slug}`;
+  return `/guides/${p.state}/${guidePathPart(p)}`;
 };
+
+/** Guides grouped by state, in the STATES order. Only states that have at least one guide. */
+export const guidesForState = (code: string) => products.filter((p) => p.type === 'guide' && p.state === code);
+export const guideStates = () => STATES.filter((s) => guidesForState(s.code).length > 0);
 
 // ---- Images (optimised by astro:assets at build time) ----
 const images = import.meta.glob<{ default: ImageMetadata }>('../assets/products/**/*.png', { eager: true });

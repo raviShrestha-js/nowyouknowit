@@ -1,0 +1,49 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Section from '../../../components/Section.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import GuideStateNav from '../../../components/GuideStateNav.astro';
+import Icon from '../../../components/Icon.astro';
+import { guideStates, guidesForState, kitForState, isAvailable } from '../../../lib/products';
+import site from '../../../data/site.json';
+
+// A page is made for every state that has at least one guide in products.json.
+export function getStaticPaths() {
+  return guideStates().map((s) => ({ params: { state: s.code }, props: { st: s } }));
+}
+const { st } = Astro.props;
+const list = guidesForState(st.code);
+const kit = kitForState(st.code);
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Guides', href: '/guides' },
+  { name: st.short, href: `/guides/${st.code}` },
+];
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.href, site.url).href })),
+};
+---
+<Base title={`${st.short} guides for learners, P-platers and parents`} description={`Printable ${st.name} guides for learner drivers, new P-platers and parents. Independent resources.`} jsonLd={ld}>
+  <PageHero kicker={`Guides · ${st.name}`} title={`${st.short} guides <span class='text-yellow'>for learners and parents</span>`} intro={`Written for the ${st.name} rules and licence steps.`}>
+    <div class="mt-7"><GuideStateNav current={st.code} /></div>
+  </PageHero>
+  <Section tone="cloud">
+    <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+      {list.map((g) => <div class="flex" data-reveal><ProductCard product={g} headingLevel="h2" /></div>)}
+    </div>
+  </Section>
+  {kit && (
+    <Section tone="white">
+      <div class="flex flex-col items-start gap-5 rounded-2xl bg-navy p-6 text-white sm:flex-row sm:items-center sm:p-8">
+        <div class="flex-1">
+          <h2 class="text-2xl">Getting ready for the {st.short} test?</h2>
+          <p class="mt-1 text-mist">{kit.summary}</p>
+        </div>
+        <a href={`/kits/${st.code}`} class="btn-primary">{isAvailable(kit) ? `See the ${st.short} kit` : `${st.short} kit: coming soon`} <Icon name="arrow" /></a>
+      </div>
+    </Section>
+  )}
+</Base>

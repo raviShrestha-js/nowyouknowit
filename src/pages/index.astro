@@ -37,21 +37,29 @@ const webLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: site
 >
   <Hero />
 
-  <!-- Why a mock first: only the verified numbers from the brief -->
-  <section class="border-y border-road bg-navy-2 text-white">
-    <div class="container-page grid gap-6 py-10 text-center sm:grid-cols-3">
-      <div data-reveal>
-        <p class="font-display text-4xl font-extrabold text-yellow">$72</p>
-        <p class="mt-1 text-sm text-mist">per attempt at the NSW driving test, from 1 July 2026<span class="block text-xs text-slate">Source: nsw.gov.au</span></p>
+  <!-- Why a mock first: only the verified numbers from the brief. Labelled so they
+       can't be mistaken for our prices: each card says who charges it, before the number. -->
+  <section class="bg-cream py-12 sm:py-14">
+    <div class="container-page">
+      <div class="max-w-2xl" data-reveal>
+        <p class="kicker text-gold-ink">Why run a mock first</p>
+        <h2 class="mt-2 text-2xl text-navy sm:text-3xl">What test day can cost in NSW</h2>
+        <p class="mt-2 text-ink">These aren't our prices. They're what a test, and an instructor's mock, cost on their own.</p>
       </div>
-      <div data-reveal>
-        <p class="font-display text-4xl font-extrabold text-yellow">about 58.5%</p>
-        <p class="mt-1 text-sm text-mist">of NSW learners pass first time<span class="block text-xs text-slate">Source: carsales, March 2026</span></p>
-      </div>
-      <div data-reveal>
-        <p class="font-display text-4xl font-extrabold text-yellow">$70–95</p>
-        <p class="mt-1 text-sm text-mist">for a typical instructor mock test session<span class="block text-xs text-slate">Typical Sydney rates</span></p>
-      </div>
+      <ul class="mt-8 grid gap-4 sm:grid-cols-3">
+        {[
+          { label: 'NSW driving test fee', value: '$72', unit: 'every attempt', note: 'From 1 July 2026. Source: nsw.gov.au' },
+          { label: 'NSW learners who pass first time', value: 'About 58.5%', unit: '', note: 'Source: carsales, March 2026' },
+          { label: 'A mock test with a driving instructor', value: '$70–95', unit: 'a session', note: 'Typical Sydney rates' },
+        ].map((s) => (
+          <li class="rounded-2xl border border-navy/10 bg-white p-5" data-reveal>
+            <p class="text-sm font-bold text-slate-ink">{s.label}</p>
+            <p class="mt-1 font-display text-3xl font-extrabold text-navy">{s.value}{s.unit && <span class="ml-1.5 font-sans text-base font-semibold text-slate-ink">{s.unit}</span>}</p>
+            <p class="mt-2 text-xs text-slate-ink">{s.note}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-6 text-ink" data-reveal>A mock kit lets you see where your learner stands <strong>before</strong> you pay for either. <a href="#states" class="font-semibold text-navy underline decoration-gold underline-offset-2">Find your state's kit</a></p>
     </div>
   </section>
 

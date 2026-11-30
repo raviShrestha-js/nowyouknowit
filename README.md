@@ -22,6 +22,21 @@ This is the **only** place prices and Whop links live. Every page reads from it.
 - For a launch price, set `price` to the launch price and `regularPrice` to the normal price. The site shows the normal price crossed out. Delete `regularPrice` when the launch ends.
 - Prices are in AUD. Never put the paid PDFs on the website: buyers always go through Whop.
 
+### Guides by state
+
+Every guide belongs to one state (its `"state"` in products.json). The site builds the state pages from that automatically:
+
+- `/guides` groups guides by state, with a state filter at the top. States with no guides yet show "soon".
+- `/guides/nsw` lists one state's guides. A page appears for a state as soon as it has at least one guide.
+- Each guide's URL is `/guides/<state>/<slug without the state>`. For example, `nsw-hpt-guide` becomes `/guides/nsw/hpt-guide`.
+- Kit pages show that state's guides underneath.
+
+**To add a guide for another state**, for example a VIC Hazard Perception guide:
+
+1. Copy a guide entry in `products.json`. Give it a slug starting with the state (`vic-hpt-guide`) and set `"state": "vic"`.
+2. Put its images in `src/assets/products/vic-hpt-guide/`, named `cover-1.png` and `preview-2.png`, `preview-4.png` and so on.
+3. Push. `/guides/vic` and `/guides/vic/hpt-guide` appear on their own.
+
 ### `/links` buttons: `src/data/links.json`
 
 Buttons appear top to bottom in the order listed. `"style": "primary"` makes a button yellow. Use `"product"` (a slug from products.json) so the link stays in sync, or `"href"` for any other link.
@@ -66,7 +81,7 @@ Use `npm run check:copy -- --allow-placeholders` to skip the placeholder check b
 
 | Path | What it is |
 |---|---|
-| `src/pages/` | One file per page. `kits/[state].astro` and `guides/[slug].astro` make every product page. |
+| `src/pages/` | One file per page. `kits/[state].astro` and `guides/[state]/[guide].astro` make every product page; `guides/[state]/index.astro` makes the state guide pages. |
 | `src/layouts/ProductPage.astro` | The layout for kit and guide pages (previews, what's inside, FAQ, buy bar). |
 | `src/components/` | The map (`StatePicker`), quiz (`Quiz`), hero animation (`Hero`), page previews (`PreviewFan`), header and footer. |
 | `src/assets/products/<slug>/` | Product covers (`cover-*`) and sample pages (`preview-*`). Add a `preview-08.png` and it appears automatically. |
