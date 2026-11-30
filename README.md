@@ -5,7 +5,7 @@ The website for **nowyouknowit.com.au**: mock driving test kits, the free mini m
 Built with [Astro](https://astro.build) and Tailwind CSS. Every page is plain HTML that loads fast. JavaScript is only used for the map, the quiz, the page-preview pop-up and the sticky buy bar.
 
 - **Deploying and DNS:** see [DEPLOY.md](DEPLOY.md)
-- **Run it on your computer:** `npm install`, then `npm run dev`, then open http://localhost:4321
+- **Run it on your computer** (needs Node.js 22 or newer): `npm install`, then `npm run dev`, then open http://localhost:4321. To test the finished site exactly as Netlify will serve it: `npm run build`, then `npm run serve`.
 
 ---
 
