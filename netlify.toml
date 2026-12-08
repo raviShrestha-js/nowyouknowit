@@ -45,6 +45,13 @@
   status = 301
   force = true
 
+# Apple Pay domain verification (Whop): served exactly as downloaded, no caching surprises.
+[[headers]]
+  for = "/.well-known/apple-developer-merchantid-domain-association"
+  [headers.values]
+    Content-Type = "text/plain"
+    Cache-Control = "public, max-age=3600"
+
 [[headers]]
   for = "/_astro/*"
   [headers.values]
