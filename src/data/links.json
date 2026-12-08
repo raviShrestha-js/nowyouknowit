@@ -42,5 +42,10 @@
       "href": "/guides",
       "websiteOnly": true
     }
-  ]
+  ],
+  "salesBadge": {
+    "_readme": "Shows 'N sold' on paid kit buttons, live from Whop (netlify/functions/sales.mjs, refreshed at most every 10 minutes). Needs WHOP_API_KEY set in Netlify. A kit with fewer than 'minimum' sales shows no badge.",
+    "enabled": true,
+    "minimum": 10
+  }
 }

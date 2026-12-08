@@ -16,6 +16,7 @@ export interface Product {
   priceLabel?: string;
   whopUrl: string;
   whopPlan?: string;
+  whopProductId?: string;
   testName?: string;
   summary: string;
   inside: string[];

@@ -39,7 +39,10 @@ const buttons = links.buttons
               b.style === 'primary' ? 'bg-yellow text-navy hover:brightness-105' : 'border border-road bg-navy-2 text-white hover:border-yellow',
             ]}>
             <span aria-hidden="true" class="text-xl leading-none">{b.emoji}</span>
-            <span class="flex-1">{b.label.replace(/-/g, "\u2011")}</span>
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span>{b.label.replace(/-/g, "\u2011")}</span>
+              {b.product && <span class="sold-badge text-xs font-semibold opacity-80" data-sold={b.product} hidden></span>}
+            </span>
             <Icon name="arrow" class="size-5 shrink-0 opacity-70" />
           </a>
         </li>
@@ -68,4 +71,26 @@ const buttons = links.buttons
       </span>
     </p>
   </div>
+  {links.salesBadge?.enabled !== false && (
+    <script is:inline>
+      // Live "N sold" from Whop via the Netlify function. Badges stay hidden if anything fails.
+      (function () {
+        var els = document.querySelectorAll('[data-sold]');
+        if (!els.length || !window.fetch) return;
+        fetch('/.netlify/functions/sales')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d || !d.counts) return;
+            els.forEach(function (el) {
+              var n = d.counts[el.getAttribute('data-sold')];
+              if (typeof n === 'number') {
+                el.textContent = n.toLocaleString('en-AU') + ' sold';
+                el.hidden = false;
+              }
+            });
+          })
+          .catch(function () {});
+      })();
+    </script>
+  )}
 </Base>

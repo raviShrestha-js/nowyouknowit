@@ -56,6 +56,18 @@ Buy and "get the free mini mock" buttons open Whop's own checkout in a pop-up on
 - **`/links` is left as plain Whop links on purpose.** Instagram and TikTok open links in their own in-app browser, where a full Whop page is the most reliable checkout.
 - **After an off-site payment step** (a bank check, 3D Secure or PayPal), Whop sends the buyer to `/checkout/return`, which shows whether the payment went through. Nothing is unlocked on that page; Whop delivers the kit.
 
+### Live "N sold" badges on the links page
+
+The paid kit buttons show how many have sold, live from Whop. A small Netlify function (`netlify/functions/sales.mjs`) asks Whop for each kit's successful payments, so refunded, disputed and failed payments aren't counted. Netlify keeps the answer for 10 minutes.
+
+- **Setup (once):**
+  1. In Whop, create an API key with the **`payment:basic:read`** permission.
+  2. In Netlify, go to **Project configuration → Environment variables** and add `WHOP_API_KEY` with that key.
+  3. Redeploy (**Deploys → Trigger deploy**).
+- **Minimum:** `salesBadge.minimum` in `links.json` (default 10). A kit below it shows no badge.
+- **Switching it off:** set `salesBadge.enabled` to `false`.
+- **Which kits:** each one needs `whopProductId` (`prod_…`) in `products.json`. Free products are never counted.
+
 ### `/links` buttons: `src/data/links.json`
 
 Buttons appear top to bottom in the order listed. `"style": "primary"` makes a button yellow. Use `"product"` (a slug from products.json) so the link stays in sync, or `"href"` for any other link.

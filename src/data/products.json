@@ -12,6 +12,7 @@
       "priceLabel": "Launch price",
       "whopUrl": "https://whop.com/nowyouknowit/nsw-mock-driving-test-kit/",
       "whopPlan": "plan_4Gvb3iqZ3E9ge",
+      "whopProductId": "prod_52KwOMdTMb2DH",
       "testName": "NSW driving test",
       "summary": "A guided mock driving test any full-licence supervisor can run. Score it the way the real NSW test is scored, and know exactly what to fix before test day.",
       "inside": [
@@ -45,6 +46,7 @@
       "priceLabel": "Launch price",
       "whopUrl": "https://whop.com/nowyouknowit/vic-mock-driving-test-kit/",
       "whopPlan": "plan_e1BDcPYGaX5Bv",
+      "whopProductId": "prod_CupoG0d2YpeZM",
       "testName": "VicRoads drive test",
       "summary": "A guided practice drive test any full-licence supervisor can run. Track errors the way the Victorian test does, and know exactly what to fix before test day.",
       "inside": [
@@ -73,6 +75,7 @@
       "price": 19.99,
       "whopUrl": "https://whop.com/nowyouknowit/qld-mock-driving-test-kit/",
       "whopPlan": "plan_vvf9clPqhxRVt",
+      "whopProductId": "prod_iLRLqQzOhL0Yt",
       "testName": "Queensland practical driving test",
       "summary": "A guided mock practical driving test any full-licence supervisor can run. Score it against the published standards, and know exactly what to fix before test day.",
       "inside": "state-standard",
@@ -174,6 +177,7 @@
       "price": 0,
       "whopUrl": "https://whop.com/nowyouknowit/free-mini-nsw-mock-driving-test-kit/",
       "whopPlan": "plan_fbp3qH3tM5tfv",
+      "whopProductId": "prod_DwSfXjDbpLpF4",
       "summary": "Is your learner test-ready? Run this 8-zone mini mock on your next supervised practice drive and find out in about 15 minutes.",
       "inside": [
         "Learn the scoring: how a drive is marked",
@@ -191,6 +195,7 @@
       "price": 0,
       "whopUrl": "https://whop.com/nowyouknowit/free-mini-vic-mock-driving-test-kit/",
       "whopPlan": "plan_dM2igLx6dkfWC",
+      "whopProductId": "prod_ENhAl9yOSzlmH",
       "summary": "Is your learner ready for Stage 1? Run this mini mock on your next supervised practice drive and find out in about 15 minutes.",
       "inside": [
         "Learn the scoring: how the test is decided",
