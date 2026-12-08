@@ -17,12 +17,15 @@ const enabled = site.checkout?.embed !== false;
 ---
 {enabled && (
   <dialog id="whop-checkout" class="whop-dialog m-auto w-full max-w-lg rounded-none bg-white p-0 text-ink backdrop:bg-navy/85 sm:rounded-2xl" aria-labelledby="whop-checkout-title">
-    <div class="flex items-center justify-between gap-3 border-b border-navy/10 bg-navy px-4 py-3 text-white">
-      <div class="min-w-0">
-        <p class="text-xs font-semibold text-mist">Secure checkout by Whop</p>
-        <h2 id="whop-checkout-title" class="truncate font-display text-lg font-bold" data-checkout-name>Checkout</h2>
+    <div class="flex items-center justify-between gap-3 border-b border-navy/10 bg-white px-4 py-2.5">
+      <div class="flex min-w-0 items-center gap-2">
+        <Icon name="shield" class="size-5 shrink-0 text-green-ink" />
+        <div class="min-w-0">
+          <h2 id="whop-checkout-title" class="truncate font-display text-base font-bold text-navy" data-checkout-name>Checkout</h2>
+          <p class="text-xs text-slate-ink">Secure checkout by Whop</p>
+        </div>
       </div>
-      <button type="button" class="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-road" data-checkout-close aria-label="Close checkout">
+      <button type="button" class="flex size-11 shrink-0 items-center justify-center rounded-lg text-navy hover:bg-cloud" data-checkout-close aria-label="Close checkout">
         <Icon name="x" class="size-5" />
       </button>
     </div>
@@ -149,6 +152,8 @@ const enabled = site.checkout?.embed !== false;
     try {
       handle = whop()!().checkout.create({
         plan,
+        // Match the brand: light surface, Whop's "amber" accent is almost exactly our yellow (#FFC531).
+        appearance: { theme: { appearance: 'light', accentColor: 'amber', grayColor: 'slate' } },
         metadata: { product, source: 'website', page: location.pathname },
         returnUrl: `${location.origin}/checkout/return?product=${encodeURIComponent(product)}`,
         ...attribution(),
