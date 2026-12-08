@@ -42,8 +42,9 @@ const rules = [
   '/  /links.html  200!',
   '/links  /  301!',
   ...keep.map((r) => `${r}  200!`),
-  '# Everything else (the unfinished website) goes to the links page. 302 = temporary, so it is not cached for good.',
-  '/*  /  302!',
+  '# Everything else (the unfinished website) shows the links page. A rewrite, not a redirect:',
+  '# Netlify skips a catch-all that redirects to "/", since "/" also matches it.',
+  '/*  /links.html  200!',
 ];
 
 fs.writeFileSync(out, rules.join('\n') + '\n');
