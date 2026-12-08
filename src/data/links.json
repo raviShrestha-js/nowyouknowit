@@ -1,6 +1,6 @@
 {
   "_readme": "Buttons on /links, top to bottom. Use \"product\" (a slug from products.json, so the Whop link comes from one place) OR \"href\". style: \"primary\" = yellow, anything else = navy. Reorder by moving lines. \"websiteOnly\": true hides a button while site.json mode is \"links-only\" (it would point at a hidden page). Product buttons only show when the product has a price and a real Whop link.",
-  "bio": "Road rules and car tips, explained in under a minute 🇦🇺",
+  "bio": "Printable mock driving tests any full-licence supervisor can run",
   "buttons": [
     {
       "emoji": "🚗",
