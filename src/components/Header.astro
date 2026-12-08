@@ -1,6 +1,8 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
+import site from '../data/site.json';
+const linksOnly = site.mode === 'links-only';
 const nav = [
   { href: '/kits', label: 'State kits' },
   { href: '/free', label: 'Free mini mock' },
@@ -16,6 +18,9 @@ const isActive = (href: string) => here === href || here.startsWith(href + '/');
     <a href="/" class="-ml-1 flex shrink-0 items-center rounded-lg p-1" aria-label="Now You Know It home">
       <Logo class="h-9 w-auto sm:h-10" eager />
     </a>
+    {linksOnly ? (
+      <a href="/" class="btn-primary min-h-10 px-4 py-2 text-sm">Back to links</a>
+    ) : (<>
     <nav aria-label="Main" class="hidden items-center gap-1 lg:flex">
       {nav.map((n) => (
         <a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}
@@ -36,5 +41,6 @@ const isActive = (href: string) => here === href || here.startsWith(href + '/');
         <a href="/kits" class="btn-primary mt-2 w-full">Find your state's kit</a>
       </nav>
     </details>
+    </>)}
   </div>
 </header>

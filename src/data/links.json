@@ -1,12 +1,45 @@
 {
-  "_readme": "Buttons on /links, top to bottom. Use \"product\" (a slug from products.json, so the Whop link comes from one place) OR \"href\". style: \"primary\" = yellow, anything else = navy. Reorder by moving lines.",
+  "_readme": "Buttons on /links, top to bottom. Use \"product\" (a slug from products.json, so the Whop link comes from one place) OR \"href\". style: \"primary\" = yellow, anything else = navy. Reorder by moving lines. \"websiteOnly\": true hides a button while site.json mode is \"links-only\" (it would point at a hidden page). Product buttons only show when the product has a price and a real Whop link.",
   "bio": "Road rules and car tips, explained in under a minute 🇦🇺",
   "buttons": [
-    { "emoji": "🎁", "label": "Free NSW Mini Mock Test", "product": "nsw-mini-free", "style": "primary" },
-    { "emoji": "🎁", "label": "Free VIC Mini Mock Test", "product": "vic-mini-free", "style": "primary" },
-    { "emoji": "🚗", "label": "NSW Mock Driving Test Kit", "product": "nsw-kit" },
-    { "emoji": "🚗", "label": "VIC Mock Drive Test Kit", "product": "vic-kit" },
-    { "emoji": "🗺️", "label": "Kits for every state", "href": "/kits" },
-    { "emoji": "📘", "label": "Guides for learners and P-platers", "href": "/guides" }
+    {
+      "emoji": "🎁",
+      "label": "Free NSW Mini Mock Test",
+      "product": "nsw-mini-free",
+      "style": "primary"
+    },
+    {
+      "emoji": "🎁",
+      "label": "Free VIC Mini Mock Test",
+      "product": "vic-mini-free",
+      "style": "primary"
+    },
+    {
+      "emoji": "🚗",
+      "label": "NSW Mock Driving Test Kit",
+      "product": "nsw-kit"
+    },
+    {
+      "emoji": "🚗",
+      "label": "VIC Mock Drive Test Kit",
+      "product": "vic-kit"
+    },
+    {
+      "emoji": "🚗",
+      "label": "QLD Mock Driving Test Kit",
+      "product": "qld-kit"
+    },
+    {
+      "emoji": "🗺️",
+      "label": "Kits for every state",
+      "href": "/kits",
+      "websiteOnly": true
+    },
+    {
+      "emoji": "📘",
+      "label": "Guides for learners and P-platers",
+      "href": "/guides",
+      "websiteOnly": true
+    }
   ]
 }

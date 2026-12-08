@@ -3,6 +3,8 @@
   "url": "https://nowyouknowit.com.au",
   "tagline": "Road rules and car tips, explained in under a minute",
   "description": "Printable mock driving test kits any full-licence supervisor can run with their learner, built on the published state test standards.",
+  "_modeReadme": "mode: \"links-only\" shows only the links page at nowyouknowit.com.au (for the Instagram/TikTok bio) and redirects every other page to it. Change to \"full\" to launch the whole website.",
+  "mode": "links-only",
   "supportEmail": "support@nowyouknowit.com.au",
   "responseTime": "within 2 business days",
   "founder": "Robs",

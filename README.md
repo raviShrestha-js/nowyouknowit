@@ -22,6 +22,15 @@ This is the **only** place prices and Whop links live. Every page reads from it.
 - For a launch price, set `price` to the launch price and `regularPrice` to the normal price. The site shows the normal price crossed out. Delete `regularPrice` when the launch ends.
 - Prices are in AUD. Never put the paid PDFs on the website: buyers always go through Whop.
 
+### Links-only mode (right now) vs the full website
+
+`src/data/site.json` → `"mode"`:
+
+- **`"links-only"` (current):** `nowyouknowit.com.au` shows only the phone links page, for the Instagram and TikTok bio. Every other page of the website redirects to it, and only the legal pages (Terms, Privacy, Return Policy, EULA) stay reachable. The buttons go straight to the Whop product pages.
+- **`"full"`:** launches the whole website. The links page moves to `nowyouknowit.com.au/links`, so if you're still using the plain domain in your bio, change it to that address at launch.
+
+The redirect rules are written by `scripts/postbuild.mjs` after each build, so changing this one setting and pushing is all it takes.
+
 ### Guides by state
 
 Every guide belongs to one state (its `"state"` in products.json). The site builds the state pages from that automatically:

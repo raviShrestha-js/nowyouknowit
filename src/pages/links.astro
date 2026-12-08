@@ -5,15 +5,26 @@ import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
 import links from '../data/links.json';
 import logo from '../assets/brand/now-you-know-it-logo.png';
-import { getProduct } from '../lib/products';
+import { getProduct, isAvailable, hasLink } from '../lib/products';
 
-const buttons = links.buttons.map((b: any) => {
-  const href = b.product ? getProduct(b.product).whopUrl : b.href;
-  const external = /^https?:/.test(href) || b.product;
-  return { ...b, href, external };
-});
+// In links-only mode this page is the whole public site (served at nowyouknowit.com.au).
+const linksOnly = site.mode === 'links-only';
+
+const buttons = links.buttons
+  .filter((b: any) => !(linksOnly && b.websiteOnly))
+  .filter((b: any) => !b.product || (isAvailable(getProduct(b.product)) && hasLink(getProduct(b.product))))
+  .map((b: any) => {
+    const href = b.product ? getProduct(b.product).whopUrl : b.href;
+    const external = /^https?:/.test(href) || b.product;
+    return { ...b, href, external };
+  });
 ---
-<Base title="Now You Know It: links" description="Free mini mock driving tests, state mock test kits and guides for learners and supervisors." bare canonicalPath="/links">
+<Base
+  title={linksOnly ? 'Now You Know It | Mock driving test kits' : 'Now You Know It: links'}
+  description="Free mini mock driving tests and printable mock driving test kits for NSW, VIC and QLD learners and supervisors."
+  bare
+  canonicalPath={linksOnly ? '/' : '/links'}
+>
   <div class="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center px-4 pt-10 pb-8">
     <Image src={logo} alt="Now You Know It" width={96} height={96} densities={[1, 2, 3]} class="size-24 rounded-[22px]" loading="eager" fetchpriority="high" />
     <h1 class="mt-4 font-display text-2xl font-extrabold">Now You Know It</h1>
@@ -44,8 +55,17 @@ const buttons = links.buttons.map((b: any) => {
     </a>
 
     <p class="mt-auto pt-10 text-center text-xs text-slate">
-      <a href="/" class="font-semibold text-mist underline underline-offset-2 hover:text-yellow">nowyouknowit.com.au</a><br />
-      Independent practice resources. Not affiliated with any state road authority.
+      {linksOnly ? (
+        <span class="font-semibold text-mist">Full website coming soon</span>
+      ) : (
+        <a href="/" class="font-semibold text-mist underline underline-offset-2 hover:text-yellow">nowyouknowit.com.au</a>
+      )}<br />
+      Independent practice resources. Not affiliated with any state road authority.<br />
+      <span class="mt-2 inline-flex flex-wrap justify-center gap-x-3">
+        <a href="/terms" class="inline-flex min-h-10 items-center underline underline-offset-2 hover:text-yellow">Terms</a>
+        <a href="/privacy" class="inline-flex min-h-10 items-center underline underline-offset-2 hover:text-yellow">Privacy</a>
+        <a href="/refunds" class="inline-flex min-h-10 items-center underline underline-offset-2 hover:text-yellow">Returns</a>
+      </span>
     </p>
   </div>
 </Base>

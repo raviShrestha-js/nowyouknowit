@@ -2,6 +2,11 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import site from './src/data/site.json' with { type: 'json' };
+
+// links-only: only the links page (served at /) and the legal pages are public.
+const linksOnly = site.mode === 'links-only';
+const publicInLinksOnly = /\/(terms|privacy|refunds|eula)$/;
 
 export default defineConfig({
   site: 'https://nowyouknowit.com.au',
@@ -9,7 +14,10 @@ export default defineConfig({
   build: { format: 'file' },
   integrations: [
     sitemap({
-      filter: (page) => !/\/(404|contact-thanks|checkout\/return)$/.test(page),
+      filter: (page) =>
+        linksOnly
+          ? page === 'https://nowyouknowit.com.au/' || publicInLinksOnly.test(page)
+          : !/\/(404|contact-thanks|checkout\/return)$/.test(page),
     }),
   ],
   vite: { plugins: [tailwindcss()] },

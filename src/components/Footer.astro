@@ -4,6 +4,7 @@ import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import Disclaimer from './Disclaimer.astro';
 import MailerLiteForm from './MailerLiteForm.astro';
+const linksOnly = site.mode === 'links-only';
 const links = [
   { href: '/kits', label: 'State kits' },
   { href: '/free', label: 'Free mini mock' },
@@ -21,6 +22,7 @@ const legal = [
 ];
 ---
 <footer class="bg-navy text-mist">
+  {!linksOnly && (
   <div class="container-page grid gap-10 py-12 md:grid-cols-[1.2fr_1fr_1fr]">
     <div>
       <Logo class="h-10 w-auto" />
@@ -41,6 +43,7 @@ const legal = [
     </nav>
     <MailerLiteForm />
   </div>
+  )}
   <div class="border-t border-road">
     <div class="container-page space-y-3 py-6 text-xs leading-relaxed">
       <ul class="flex flex-wrap gap-x-5">
