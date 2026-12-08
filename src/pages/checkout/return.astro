@@ -1,0 +1,41 @@
+---
+// Whop sends the buyer here after an off-site payment step (3D Secure, bank page, PayPal),
+// adding ?payment=pay_…&status=succeeded|failed|canceled. This page only shows the outcome;
+// the PDF itself is delivered by Whop. Anyone can type ?status=succeeded, so nothing is unlocked here.
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import site from '../../data/site.json';
+import { products, productUrl } from '../../lib/products';
+const links = Object.fromEntries(products.map((p) => [p.slug, { url: productUrl(p), name: p.name }]));
+---
+<Base title="Your order" noindex>
+  <section class="bg-navy text-white">
+    <div class="container-page flex min-h-[60vh] max-w-2xl flex-col justify-center py-16">
+      <div data-state="succeeded" hidden>
+        <span class="flex size-14 items-center justify-center rounded-full bg-green text-white"><Icon name="check" class="size-8" /></span>
+        <h1 class="mt-5 text-4xl sm:text-5xl">You're all set</h1>
+        <p class="mt-4 text-lg text-mist">Your order is complete. Whop will email you, and your PDF is in your Whop account: sign in at whop.com with the email you used at checkout to download it.</p>
+      </div>
+      <div data-state="failed" hidden>
+        <h1 class="text-4xl sm:text-5xl">Your payment didn't go through</h1>
+        <p class="mt-4 text-lg text-mist">No money was taken. You can try again, or use a different payment method.</p>
+        <a href="/kits" class="btn-primary mt-7 self-start" data-retry>Try again</a>
+      </div>
+      <div data-state="pending">
+        <h1 class="text-4xl sm:text-5xl">Confirming your payment</h1>
+        <p class="mt-4 text-lg text-mist">Your payment is still being processed. Whop will email you as soon as it's confirmed.</p>
+      </div>
+      <p class="mt-8 text-sm text-mist">Questions about your order? Email <a class="font-semibold text-yellow underline underline-offset-2" href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>.</p>
+      <a href="/" class="mt-6 inline-flex min-h-11 items-center gap-1 font-semibold text-white underline underline-offset-4">Back to home <Icon name="arrow" class="size-4" /></a>
+    </div>
+  </section>
+  <script define:vars={{ links }}>
+    const q = new URLSearchParams(location.search);
+    const status = q.get('status');
+    const state = status === 'succeeded' ? 'succeeded' : status === 'failed' || status === 'canceled' ? 'failed' : 'pending';
+    document.querySelectorAll('[data-state]').forEach((el) => (el.hidden = el.dataset.state !== state));
+    const p = links[q.get('product') || ''];
+    const retry = document.querySelector('[data-retry]');
+    if (p && retry) retry.href = p.url;
+  </script>
+</Base>

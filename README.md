@@ -37,6 +37,16 @@ Every guide belongs to one state (its `"state"` in products.json). The site buil
 2. Put its images in `src/assets/products/vic-hpt-guide/`, named `cover-1.png` and `preview-2.png`, `preview-4.png` and so on.
 3. Push. `/guides/vic` and `/guides/vic/hpt-guide` appear on their own.
 
+### Checkout on the site (Whop embedded checkout)
+
+Buy and "get the free mini mock" buttons open Whop's own checkout in a pop-up on this site, so buyers don't leave nowyouknowit.com.au. Whop still takes the payment and delivers the PDF, exactly as on the Whop page.
+
+- **Turning it on for a product:** add its Whop plan ID as `"whopPlan": "plan_…"` in `products.json`. Find it in Whop under your product's pricing/plan settings, or in the product's checkout link. Products without one go straight to their Whop page.
+- **Switching it off everywhere:** set `"embed": false` under `checkout` in `src/data/site.json`. Every button then goes to the Whop page.
+- **Fallbacks:** every button is a normal link to the Whop page, so it still works if Whop's script loads slowly or not at all. The pop-up also has an "Open it on Whop instead" link.
+- **`/links` is left as plain Whop links on purpose.** Instagram and TikTok open links in their own in-app browser, where a full Whop page is the most reliable checkout.
+- **After an off-site payment step** (a bank check, 3D Secure or PayPal), Whop sends the buyer to `/checkout/return`, which shows whether the payment went through. Nothing is unlocked on that page; Whop delivers the kit.
+
 ### `/links` buttons: `src/data/links.json`
 
 Buttons appear top to bottom in the order listed. `"style": "primary"` makes a button yellow. Use `"product"` (a slug from products.json) so the link stays in sync, or `"href"` for any other link.

@@ -9,7 +9,7 @@ import Disclaimer from '../components/Disclaimer.astro';
 import Reviews from '../components/Reviews.astro';
 import ProductCard from '../components/ProductCard.astro';
 import site from '../data/site.json';
-import { type Product, coverImage, heroImage, isAvailable, formatPrice, stateInfo, freebies, kits, guides, productUrl, guidesForState } from '../lib/products';
+import { type Product, coverImage, heroImage, isAvailable, formatPrice, stateInfo, freebies, kits, guides, productUrl, guidesForState, buyAttrs } from '../lib/products';
 import { faqJsonLd } from '../lib/faq';
 
 interface Props { product: Product; faqs: { q: string; a: string }[] }
@@ -99,7 +99,7 @@ const buyLabel = isKit ? 'Get the kit' : 'Get the guide';
                   )}
                 </p>
                 {p.priceLabel && p.regularPrice && p.regularPrice > p.price! && <span class="rounded-full bg-yellow px-3 py-1 text-xs font-bold text-navy">{p.priceLabel}</span>}
-                <a href={p.whopUrl} rel="noopener" class="btn-primary w-full text-lg sm:w-auto">{buyLabel} <Icon name="arrow" /></a>
+                <a {...buyAttrs(p)} class="btn-primary w-full text-lg sm:w-auto">{buyLabel} <Icon name="arrow" /></a>
               </>
             ) : (
               <>
@@ -165,7 +165,7 @@ const buyLabel = isKit ? 'Get the kit' : 'Get the guide';
           <h2 class="text-2xl">Want to try it first?</h2>
           <p class="mt-1 text-mist">{freeForState.summary}</p>
         </div>
-        <a href={freeForState.whopUrl} rel="noopener" class="btn-primary">Get the free {st.short} mini mock</a>
+        <a {...buyAttrs(freeForState)} class="btn-primary">Get the free {st.short} mini mock</a>
       </div>
     </Section>
   )}
@@ -200,7 +200,7 @@ const buyLabel = isKit ? 'Get the kit' : 'Get the guide';
             {p.regularPrice && p.regularPrice > p.price! && <s class="ml-1 text-sm font-semibold text-slate">{formatPrice(p.regularPrice)}</s>}
           </p>
         </div>
-        <a href={p.whopUrl} rel="noopener" class="btn-primary shrink-0">{buyLabel}</a>
+        <a {...buyAttrs(p)} class="btn-primary shrink-0">{buyLabel}</a>
       </div>
     </div>
     <div class="h-20 lg:hidden" aria-hidden="true"></div>

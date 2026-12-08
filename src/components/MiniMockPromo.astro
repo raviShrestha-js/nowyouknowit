@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
-import { freebies, heroImage } from '../lib/products';
+import { freebies, heroImage, buyAttrs } from '../lib/products';
 interface Props { headingLevel?: 'h2' | 'h3' }
 const { headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
@@ -20,7 +20,7 @@ const H = headingLevel;
           <ul class="mt-4 space-y-2 text-sm text-mist">
             {f.inside.map((i) => <li class="flex gap-2"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-green" />{i}</li>)}
           </ul>
-          <a href={f.whopUrl} rel="noopener" class="btn-primary mt-6 self-start">Get the free {st} mini mock <Icon name="arrow" /></a>
+          <a {...buyAttrs(f)} class="btn-primary mt-6 self-start">Get the free {st} mini mock <Icon name="arrow" /></a>
         </div>
       </article>
     );

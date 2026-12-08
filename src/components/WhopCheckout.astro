@@ -1,0 +1,200 @@
+---
+/*
+  Whop embedded checkout (https://docs.whop.com/developer/guides/embed-checkout).
+
+  Any link with data-whop-plan (see buyAttrs() in src/lib/products.ts) opens Whop's checkout in this
+  dialog instead of leaving the site. Safety nets, in order:
+   - Whop's script only loads on pages that have a buy button, after the page has finished loading
+     (or as soon as someone hovers/touches a buy button), so it doesn't slow the first view.
+   - If the script isn't ready when the button is clicked, or fails to load, the click is NOT
+     intercepted: the link simply opens the product's Whop page, exactly as before.
+   - Inside the dialog there's always an "Open it on Whop instead" link.
+  Delivery of the PDF is handled by Whop, the same as a purchase on the Whop page.
+*/
+import Icon from './Icon.astro';
+import site from '../data/site.json';
+const enabled = site.checkout?.embed !== false;
+---
+{enabled && (
+  <dialog id="whop-checkout" class="whop-dialog m-auto w-full max-w-lg rounded-none bg-white p-0 text-ink backdrop:bg-navy/85 sm:rounded-2xl" aria-labelledby="whop-checkout-title">
+    <div class="flex items-center justify-between gap-3 border-b border-navy/10 bg-navy px-4 py-3 text-white">
+      <div class="min-w-0">
+        <p class="text-xs font-semibold text-mist">Secure checkout by Whop</p>
+        <h2 id="whop-checkout-title" class="truncate font-display text-lg font-bold" data-checkout-name>Checkout</h2>
+      </div>
+      <button type="button" class="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-road" data-checkout-close aria-label="Close checkout">
+        <Icon name="x" class="size-5" />
+      </button>
+    </div>
+
+    <div class="whop-body overflow-y-auto">
+      <p class="flex items-center justify-center gap-3 p-10 text-slate-ink" data-checkout-loading>
+        <span class="spinner" aria-hidden="true"></span> Loading secure checkout…
+      </p>
+      <div id="whop-checkout-mount" class="p-2 sm:p-4"></div>
+
+      <div class="hidden p-6" data-checkout-done tabindex="-1">
+        <span class="flex size-12 items-center justify-center rounded-full bg-green text-white"><Icon name="check" class="size-7" /></span>
+        <h3 class="mt-4 text-2xl text-navy">You're all set</h3>
+        <p class="mt-2 text-ink">Your order is complete. Whop will email you, and your PDF is in your Whop account: sign in at whop.com with the email you used at checkout to download it.</p>
+        <p class="mt-3 text-sm text-slate-ink">Can't find it? Email <a class="font-semibold text-navy underline decoration-gold underline-offset-2" href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> and we'll sort it out.</p>
+        <button type="button" class="btn-navy mt-6 w-full" data-checkout-close>Done</button>
+      </div>
+
+      <div class="hidden p-6" data-checkout-error>
+        <h3 class="text-xl text-navy">The checkout didn't load</h3>
+        <p class="mt-2 text-ink">You can finish your order on Whop's own page instead. Nothing has been charged.</p>
+      </div>
+    </div>
+
+    <p class="border-t border-navy/10 px-4 py-3 text-center text-sm text-slate-ink" data-checkout-footer>
+      Prefer Whop's page? <a href="#" rel="noopener" class="font-semibold text-navy underline decoration-gold underline-offset-2" data-checkout-fallback>Open it on Whop instead</a>
+    </p>
+  </dialog>
+)}
+
+<style>
+  .whop-dialog {
+    max-height: 100dvh;
+    height: 100dvh;
+  }
+  .whop-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .whop-body {
+    flex: 1;
+  }
+  @media (min-width: 640px) {
+    .whop-dialog {
+      height: auto;
+      max-height: min(92dvh, 52rem);
+    }
+  }
+  .spinner {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
+    border: 3px solid var(--color-mist);
+    border-top-color: var(--color-navy);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>
+
+<script>
+  const SCRIPT_SRC = 'https://cdn.whop.com/elements/amber/elements.js';
+  const dialog = document.getElementById('whop-checkout') as HTMLDialogElement | null;
+  const buttons = document.querySelectorAll<HTMLAnchorElement>('a[data-whop-plan]');
+
+  type WhopHandle = { create: (n: string) => { mount: (sel: string) => void }; destroy: () => void };
+  let loadState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
+  let handle: WhopHandle | null = null;
+
+  const whop = () => (window as any).WhopElements as undefined | (() => any);
+
+  function loadScript() {
+    if (loadState !== 'idle') return;
+    loadState = 'loading';
+    const s = document.createElement('script');
+    s.src = SCRIPT_SRC;
+    s.async = true;
+    s.setAttribute('data-whop-elements', '');
+    s.onload = () => (loadState = typeof whop() === 'function' ? 'ready' : 'failed');
+    s.onerror = () => (loadState = 'failed');
+    document.head.appendChild(s);
+  }
+
+  function attribution() {
+    const q = new URLSearchParams(location.search);
+    const map: Record<string, string> = { utm_source: 'utmSource', utm_medium: 'utmMedium', utm_campaign: 'utmCampaign', utm_term: 'utmTerm', utm_content: 'utmContent' };
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(map)) if (q.get(k)) out[v] = q.get(k)!;
+    return Object.keys(out).length ? { attribution: out } : {};
+  }
+
+  function show(part: 'loading' | 'checkout' | 'done' | 'error') {
+    if (!dialog) return;
+    dialog.querySelector<HTMLElement>('[data-checkout-loading]')!.hidden = part !== 'loading';
+    dialog.querySelector<HTMLElement>('#whop-checkout-mount')!.hidden = part === 'done' || part === 'error';
+    dialog.querySelector<HTMLElement>('[data-checkout-done]')!.classList.toggle('hidden', part !== 'done');
+    dialog.querySelector<HTMLElement>('[data-checkout-error]')!.classList.toggle('hidden', part !== 'error');
+    dialog.querySelector<HTMLElement>('[data-checkout-footer]')!.hidden = part === 'done';
+  }
+
+  function closeCheckout() {
+    try {
+      handle?.destroy();
+    } catch {}
+    handle = null;
+    dialog?.querySelector('#whop-checkout-mount')!.replaceChildren();
+    if (dialog?.open) dialog.close();
+  }
+
+  function openCheckout(a: HTMLAnchorElement) {
+    if (!dialog) return false;
+    const plan = a.dataset.whopPlan!;
+    const product = a.dataset.whopProduct || '';
+    dialog.querySelector('[data-checkout-name]')!.textContent = a.dataset.whopName || 'Checkout';
+    dialog.querySelector<HTMLAnchorElement>('[data-checkout-fallback]')!.href = a.href;
+    show('loading');
+    dialog.showModal();
+
+    let loaded = false;
+    const giveUp = setTimeout(() => !loaded && show('error'), 15000);
+    try {
+      handle = whop()!().checkout.create({
+        plan,
+        metadata: { product, source: 'website', page: location.pathname },
+        returnUrl: `${location.origin}/checkout/return?product=${encodeURIComponent(product)}`,
+        ...attribution(),
+        onLoadingChange: (loading: boolean) => {
+          if (!loading) {
+            loaded = true;
+            clearTimeout(giveUp);
+            show('checkout');
+          }
+        },
+        onComplete: (c: { result: string }) => {
+          if (c.result === 'payment' || c.result === 'waitlist_entry') {
+            show('done');
+            dialog.querySelector<HTMLElement>('[data-checkout-done]')!.focus();
+          }
+        },
+      }) as WhopHandle;
+      handle.create('checkout').mount('#whop-checkout-mount');
+    } catch (err) {
+      clearTimeout(giveUp);
+      console.error('Whop checkout failed to start', err);
+      show('error');
+    }
+    return true;
+  }
+
+  if (dialog && buttons.length) {
+    // Load Whop's script once the page is idle, or early if someone shows intent to buy.
+    const idle = (cb: () => void) => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(cb, { timeout: 4000 }) : setTimeout(cb, 1500));
+    if (document.readyState === 'complete') idle(loadScript);
+    else window.addEventListener('load', () => idle(loadScript), { once: true });
+
+    buttons.forEach((a) => {
+      ['pointerenter', 'focus', 'touchstart'].forEach((ev) => a.addEventListener(ev, loadScript, { once: true, passive: true }));
+      a.addEventListener('click', (e) => {
+        // New tab / modified clicks, or Whop's script not ready: let the link open the Whop page.
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        if (loadState !== 'ready' && typeof whop() === 'function') loadState = 'ready';
+        if (loadState !== 'ready') return;
+        e.preventDefault();
+        openCheckout(a);
+      });
+    });
+
+    dialog.querySelectorAll('[data-checkout-close]').forEach((b) => b.addEventListener('click', closeCheckout));
+    dialog.addEventListener('close', closeCheckout);
+    dialog.addEventListener('click', (e) => e.target === dialog && closeCheckout());
+  }
+</script>

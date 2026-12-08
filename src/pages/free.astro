@@ -6,7 +6,7 @@ import MiniMockPromo from '../components/MiniMockPromo.astro';
 import PreviewFan from '../components/PreviewFan.astro';
 import Consent from '../components/Consent.astro';
 import Icon from '../components/Icon.astro';
-import { getProduct } from '../lib/products';
+import { getProduct, buyAttrs } from '../lib/products';
 const nsw = getProduct('nsw-mini-free');
 const vic = getProduct('vic-mini-free');
 const steps = [
@@ -19,8 +19,8 @@ const steps = [
 <Base title="Free mini mock driving test (NSW and VIC)" description="Is your learner test-ready? Get a free 5-page NSW or VIC mini mock driving test and run it on your next supervised practice drive in about 15 minutes.">
   <PageHero kicker="Free mini mock" title="Is your learner test-ready? <span class='text-yellow'>Find out free.</span>" intro="A free 5-page mini mock you can run on your next supervised practice drive. It takes about 15 minutes.">
     <div class="mt-7 flex flex-col gap-3 sm:flex-row">
-      <a href={nsw.whopUrl} rel="noopener" class="btn-primary">Free NSW mini mock <Icon name="arrow" /></a>
-      <a href={vic.whopUrl} rel="noopener" class="btn-primary">Free VIC mini mock <Icon name="arrow" /></a>
+      <a {...buyAttrs(nsw)} class="btn-primary">Free NSW mini mock <Icon name="arrow" /></a>
+      <a {...buyAttrs(vic)} class="btn-primary">Free VIC mini mock <Icon name="arrow" /></a>
     </div>
     <Consent class="mt-4 max-w-xl text-xs text-mist" />
   </PageHero>

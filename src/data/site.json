@@ -25,5 +25,9 @@
   },
   "contactForm": {
     "provider": "netlify"
+  },
+  "checkout": {
+    "_readme": "embed: true opens Whop's checkout inside this site for products that have a whopPlan. Set false to send every buyer to the Whop page instead.",
+    "embed": true
   }
 }

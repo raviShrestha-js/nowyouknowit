@@ -4,6 +4,7 @@ import site from '../data/site.json';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SaleBanner from '../components/SaleBanner.astro';
+import WhopCheckout from '../components/WhopCheckout.astro';
 // Preload the fonts used above the fold so text doesn't jump when they arrive.
 import poppins800 from '@fontsource/poppins/files/poppins-latin-800-normal.woff2?url';
 import inter400 from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
@@ -88,6 +89,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       <slot />
     </main>
     {!bare && <Footer />}
+    <WhopCheckout />
 
     <script>
       // Scroll reveal. Content is visible without JS; this only adds a gentle fade/slide.

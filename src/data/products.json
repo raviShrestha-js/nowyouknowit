@@ -1,5 +1,5 @@
 {
-  "_readme": "The one place for every product name, price and Whop link. A product shows as 'Coming soon' until it has BOTH a price (or is free) AND a real https:// Whop link. Prices are in AUD. Never host the paid PDFs on the site.",
+  "_readme": "The one place for every product name, price and Whop link. A product shows as 'Coming soon' until it has BOTH a price (or is free) AND a real https:// Whop link. Prices are in AUD. Never host the paid PDFs on the site. whopPlan (optional): the Whop plan ID (starts plan_). With it, the buy button opens Whop's checkout on this site; without it, the button goes to whopUrl.",
   "products": [
     {
       "slug": "nsw-kit",
@@ -11,6 +11,7 @@
       "regularPrice": 24.99,
       "priceLabel": "Launch price",
       "whopUrl": "https://whop.com/nowyouknowit/nsw-mock-driving-test-kit/",
+      "whopPlan": "plan_4Gvb3iqZ3E9ge",
       "testName": "NSW driving test",
       "summary": "A guided mock driving test any full-licence supervisor can run. Score it the way the real NSW test is scored, and know exactly what to fix before test day.",
       "inside": [
@@ -43,6 +44,7 @@
       "regularPrice": 24.99,
       "priceLabel": "Launch price",
       "whopUrl": "https://whop.com/nowyouknowit/vic-mock-driving-test-kit/",
+      "whopPlan": "plan_e1BDcPYGaX5Bv",
       "testName": "VicRoads drive test",
       "summary": "A guided practice drive test any full-licence supervisor can run. Track errors the way the Victorian test does, and know exactly what to fix before test day.",
       "inside": [
@@ -70,6 +72,7 @@
       "pages": 14,
       "price": 19.99,
       "whopUrl": "https://whop.com/nowyouknowit/qld-mock-driving-test-kit/",
+      "whopPlan": "plan_vvf9clPqhxRVt",
       "testName": "Queensland practical driving test",
       "summary": "A guided mock practical driving test any full-licence supervisor can run. Score it against the published standards, and know exactly what to fix before test day.",
       "inside": "state-standard",
@@ -170,6 +173,7 @@
       "pages": 5,
       "price": 0,
       "whopUrl": "https://whop.com/nowyouknowit/free-mini-nsw-mock-driving-test-kit/",
+      "whopPlan": "plan_fbp3qH3tM5tfv",
       "summary": "Is your learner test-ready? Run this 8-zone mini mock on your next supervised practice drive and find out in about 15 minutes.",
       "inside": [
         "Learn the scoring: how a drive is marked",
@@ -186,6 +190,7 @@
       "pages": 5,
       "price": 0,
       "whopUrl": "https://whop.com/nowyouknowit/free-mini-vic-mock-driving-test-kit/",
+      "whopPlan": "plan_dM2igLx6dkfWC",
       "summary": "Is your learner ready for Stage 1? Run this mini mock on your next supervised practice drive and find out in about 15 minutes.",
       "inside": [
         "Learn the scoring: how the test is decided",

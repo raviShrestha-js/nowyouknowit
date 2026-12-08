@@ -1,5 +1,6 @@
 import type { ImageMetadata } from 'astro';
 import data from '../data/products.json';
+import site from '../data/site.json';
 
 export type StateCode = 'nsw' | 'vic' | 'qld' | 'wa' | 'sa' | 'tas' | 'nt' | 'act';
 export type ProductType = 'kit' | 'free' | 'guide';
@@ -14,6 +15,7 @@ export interface Product {
   regularPrice?: number;
   priceLabel?: string;
   whopUrl: string;
+  whopPlan?: string;
   testName?: string;
   summary: string;
   inside: string[];
@@ -106,3 +108,17 @@ export const heroImage = (slug: string) => {
 
 /** Placeholders still waiting for a real link — printed during the build. */
 export const missingLinks = () => products.filter((p) => hasPrice(p) && !hasLink(p)).map((p) => `${p.slug} → ${p.whopUrl}`);
+
+// ---- Buy buttons ----
+/**
+ * Attributes for any buy/claim link. It is always a real link to the Whop page, so it works
+ * with no JavaScript and if Whop's script can't load. When embedding is on and the product has
+ * a whopPlan, the checkout dialog (WhopCheckout.astro) opens Whop's checkout on this site instead.
+ */
+export const buyAttrs = (p: Product) => ({
+  href: p.whopUrl,
+  rel: 'noopener',
+  ...(site.checkout?.embed && p.whopPlan
+    ? { 'data-whop-plan': p.whopPlan, 'data-whop-product': p.slug, 'data-whop-name': p.name }
+    : {}),
+});

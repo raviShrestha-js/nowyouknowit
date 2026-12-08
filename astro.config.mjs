@@ -9,7 +9,7 @@ export default defineConfig({
   build: { format: 'file' },
   integrations: [
     sitemap({
-      filter: (page) => !/\/(404|contact-thanks)$/.test(page),
+      filter: (page) => !/\/(404|contact-thanks|checkout\/return)$/.test(page),
     }),
   ],
   vite: { plugins: [tailwindcss()] },
