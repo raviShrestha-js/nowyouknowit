@@ -56,6 +56,16 @@ Buy and "get the free mini mock" buttons open Whop's own checkout in a pop-up on
 - **`/links` is left as plain Whop links on purpose.** Instagram and TikTok open links in their own in-app browser, where a full Whop page is the most reliable checkout.
 - **After an off-site payment step** (a bank check, 3D Secure or PayPal), Whop sends the buyer to `/checkout/return`, which shows whether the payment went through. Nothing is unlocked on that page; Whop delivers the kit.
 
+### Click dashboard (`/dashboard`)
+
+Every link click on the site is counted: internal pages, Whop, Instagram, TikTok and email. See them at **nowyouknowit.com.au/dashboard**, by day, week, month or year, filtered by link and page, with a CSV download.
+
+- **Setup (once):** in Netlify, go to **Project configuration → Environment variables**, add `DASHBOARD_PASSWORD` with a password of your choice, then **Deploys → Trigger deploy**.
+- **Your own clicks:** tick "Don't count my clicks on this device" on the dashboard, on each phone or computer you use.
+- **Privacy:** only the date (Sydney time), the link, its text and the page are stored. No cookies, IP addresses or personal details.
+- **How it works:** `src/components/ClickTracker.astro` sends each click to `netlify/functions/track.mjs`, which saves it in Netlify Blobs (store `clicks`). `netlify/functions/clicks.mjs` builds the report. Switch tracking off with `analytics.clickTracking: false` in `site.json`.
+- **Test locally:** `DASHBOARD_PASSWORD=test npm run dev:functions`, then open http://localhost:4321/dashboard. Clicks go to a local store in `.netlify/blobs-local`.
+
 ### Live "N sold" badges on the links page
 
 The paid kit buttons show how many have sold, live from Whop. A small Netlify function (`netlify/functions/sales.mjs`) asks Whop for each kit's successful payments, so refunded, disputed and failed payments aren't counted. Netlify keeps the answer for 10 minutes.

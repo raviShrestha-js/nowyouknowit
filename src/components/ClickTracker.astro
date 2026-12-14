@@ -1,0 +1,41 @@
+---
+/*
+  Records every link click on the site (internal pages, Whop, Instagram, TikTok, email) for the
+  /dashboard click report. Sends only: the link, its text and the page it was on. No cookies,
+  nothing personal. Uses navigator.sendBeacon so it never delays the visitor's navigation.
+  Switch off with site.json → analytics.clickTracking: false.
+  A browser where "Don't count my clicks" is ticked on the dashboard is skipped.
+*/
+import site from '../data/site.json';
+const enabled = (site.analytics as any).clickTracking !== false;
+---
+{enabled && (
+  <script is:inline>
+    (function () {
+      if (!navigator.sendBeacon || location.pathname.indexOf('/dashboard') === 0) return;
+      try { if (localStorage.getItem('nyki-notrack') === '1') return; } catch (e) {}
+      var sent = new WeakMap();
+      function record(e) {
+        if (e.type === 'auxclick' && e.button !== 1) return; // only middle-click opens a link
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        var now = Date.now();
+        if (sent.get(a) && now - sent.get(a) < 800) return; // ignore double taps
+        sent.set(a, now);
+        var raw = a.getAttribute('href') || '';
+        var href = raw;
+        try {
+          var u = new URL(a.href, location.href);
+          if (u.protocol === 'mailto:' || u.protocol === 'tel:') href = u.href;
+          else if (u.origin === location.origin) href = (u.pathname.replace(/\.html$/, '') || '/') + u.hash;
+          else href = u.href;
+        } catch (err) {}
+        var label = (a.getAttribute('aria-label') || a.textContent || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+        var body = JSON.stringify({ href: href, label: label, page: location.pathname.replace(/\.html$/, '') || '/' });
+        try { navigator.sendBeacon('/.netlify/functions/track', new Blob([body], { type: 'text/plain' })); } catch (err) {}
+      }
+      document.addEventListener('click', record, true);
+      document.addEventListener('auxclick', record, true);
+    })();
+  </script>
+)}

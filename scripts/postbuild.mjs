@@ -34,6 +34,8 @@ const keep = [
   '/privacy  /privacy.html',
   '/refunds  /refunds.html',
   '/eula  /eula.html',
+  // Private click dashboard (password-protected, not indexed)
+  '/dashboard  /dashboard.html',
 ];
 
 const rules = [

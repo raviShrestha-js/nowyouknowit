@@ -1,0 +1,268 @@
+---
+// Private click dashboard. Data: netlify/functions/clicks.mjs (password = DASHBOARD_PASSWORD in Netlify).
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import logo from '../assets/brand/now-you-know-it-logo.png';
+const field = 'min-h-11 rounded-lg border-2 border-navy/15 bg-white px-3 text-ink focus:border-navy focus:outline-none';
+---
+<Base title="Link clicks" noindex bare canonicalPath="/dashboard">
+  <div class="min-h-dvh bg-cloud text-ink">
+    <header class="bg-navy text-white">
+      <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4">
+        <Image src={logo} alt="" width={40} height={40} densities={[1, 2]} class="size-10 rounded-lg" />
+        <div class="min-w-0 flex-1">
+          <h1 class="font-display text-xl font-extrabold">Link clicks</h1>
+          <p class="text-xs text-mist">Every link clicked on nowyouknowit.com.au. Sydney time.</p>
+        </div>
+        <button type="button" class="hidden min-h-10 rounded-lg border border-road px-3 text-sm font-semibold hover:border-yellow" data-logout>Log out</button>
+      </div>
+    </header>
+
+    <!-- Password -->
+    <section class="mx-auto max-w-md px-4 py-16" data-login>
+      <form class="rounded-2xl bg-white p-6 shadow-sm" data-login-form>
+        <h2 class="text-2xl text-navy">Enter your dashboard password</h2>
+        <p class="mt-1 text-sm text-slate-ink">The one saved as <code class="rounded bg-cloud px-1">DASHBOARD_PASSWORD</code> in Netlify.</p>
+        <label class="mt-5 block font-semibold text-navy" for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password" required class={`mt-1 block w-full ${field}`} />
+        <label class="mt-3 flex min-h-11 items-center gap-2 text-sm"><input id="remember" type="checkbox" class="size-5 accent-navy" /> Remember on this device</label>
+        <p class="mt-2 hidden text-sm font-semibold text-red-ink" data-login-error role="alert"></p>
+        <button type="submit" class="btn-navy mt-4 w-full">Show clicks</button>
+      </form>
+    </section>
+
+    <!-- Dashboard -->
+    <main class="mx-auto hidden max-w-6xl space-y-6 px-4 py-6" data-dash>
+      <section class="space-y-4 rounded-2xl bg-white p-4 shadow-sm sm:p-5" aria-label="Filters">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Period">
+          {[['today', 'Today'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['month', 'This month'], ['year', 'This year'], ['custom', 'Custom']].map(([v, l]) => (
+            <button type="button" data-preset={v} class="preset min-h-10 rounded-full border-2 border-navy/15 px-4 text-sm font-bold text-navy hover:border-navy">{l}</button>
+          ))}
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <label class="flex flex-col text-sm font-semibold text-navy" for="from">From<input id="from" type="date" class={`mt-1 ${field}`} /></label>
+          <label class="flex flex-col text-sm font-semibold text-navy" for="to">To<input id="to" type="date" class={`mt-1 ${field}`} /></label>
+          <label class="flex flex-col text-sm font-semibold text-navy" for="group">Show by
+            <select id="group" class={`mt-1 ${field}`}>
+              <option value="day">Day</option><option value="week">Week</option><option value="month">Month</option><option value="year">Year</option>
+            </select>
+          </label>
+          <label class="flex min-w-0 flex-col text-sm font-semibold text-navy" for="link">Link
+            <select id="link" class={`mt-1 min-w-0 ${field}`}><option value="">All links</option></select>
+          </label>
+          <label class="flex min-w-0 flex-col text-sm font-semibold text-navy" for="page">Page
+            <select id="page" class={`mt-1 min-w-0 ${field}`}><option value="">All pages</option></select>
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
+          <label class="flex min-h-11 items-center gap-2"><input id="notrack" type="checkbox" class="size-5 accent-navy" /> Don't count my clicks on this device</label>
+          <div class="flex gap-2">
+            <button type="button" class="min-h-10 rounded-lg border-2 border-navy/15 px-3 font-semibold text-navy hover:border-navy" data-csv>Download CSV</button>
+            <button type="button" class="min-h-10 rounded-lg bg-navy px-3 font-semibold text-white hover:bg-navy-2" data-refresh>Refresh</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="hidden rounded-xl bg-white p-4 font-semibold text-red-ink" data-error role="alert"></p>
+
+      <section class="grid gap-4 sm:grid-cols-3" aria-label="Summary" aria-live="polite">
+        <div class="rounded-2xl bg-white p-5 shadow-sm"><p class="text-sm font-bold text-slate-ink">Total clicks</p><p class="mt-1 font-display text-4xl font-extrabold text-navy tabular-nums" data-total>–</p><p class="mt-1 text-xs text-slate-ink" data-range></p></div>
+        <div class="min-w-0 rounded-2xl bg-white p-5 shadow-sm"><p class="text-sm font-bold text-slate-ink">Top link</p><p class="mt-1 truncate font-display text-lg font-bold text-navy" data-toplink>–</p><p class="mt-1 text-xs text-slate-ink tabular-nums" data-toplink-n></p></div>
+        <div class="min-w-0 rounded-2xl bg-white p-5 shadow-sm"><p class="text-sm font-bold text-slate-ink">Top page</p><p class="mt-1 truncate font-display text-lg font-bold text-navy" data-toppage>–</p><p class="mt-1 text-xs text-slate-ink tabular-nums" data-toppage-n></p></div>
+      </section>
+
+      <section class="rounded-2xl bg-white p-4 shadow-sm sm:p-5">
+        <h2 class="text-lg text-navy" data-chart-title>Clicks</h2>
+        <div class="mt-3 overflow-x-auto"><div data-chart class="min-w-full"></div></div>
+      </section>
+
+      <div class="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <section class="min-w-0 rounded-2xl bg-white p-4 shadow-sm sm:p-5">
+          <h2 class="text-lg text-navy">Clicks by link</h2>
+          <div class="mt-3 overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead><tr class="border-b border-navy/10 text-slate-ink"><th class="py-2 pr-3 font-semibold">Link</th><th class="py-2 pr-3 text-right font-semibold">Clicks</th><th class="w-1/3 py-2 font-semibold">Share</th></tr></thead>
+              <tbody data-links></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="min-w-0 rounded-2xl bg-white p-4 shadow-sm sm:p-5">
+          <h2 class="text-lg text-navy">Clicks by page</h2>
+          <div class="mt-3 overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead><tr class="border-b border-navy/10 text-slate-ink"><th class="py-2 pr-3 font-semibold">Page</th><th class="py-2 text-right font-semibold">Clicks</th></tr></thead>
+              <tbody data-pages></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <p class="pb-6 text-xs text-slate-ink">Counts link clicks only (not page views). No cookies or personal details are stored. Clicks are counted from when tracking went live.</p>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .preset[aria-pressed='true'] {
+    background: var(--color-navy);
+    border-color: var(--color-navy);
+    color: #fff;
+  }
+</style>
+
+<script>
+  type Report = {
+    from: string; to: string; group: string; total: number;
+    series: { bucket: string; count: number }[];
+    links: { href: string; label: string; count: number }[];
+    pages: { page: string; count: number }[];
+    allLinks: { href: string; label: string }[];
+    allPages: string[];
+  };
+  const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T;
+  const KEY = 'nyki-dash-pw';
+  const store = {
+    get: () => { try { return sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || ''; } catch { return ''; } },
+    set: (v: string, remember: boolean) => { try { (remember ? localStorage : sessionStorage).setItem(KEY, v); } catch {} },
+    clear: () => { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch {} },
+  };
+  const from = $<HTMLInputElement>('#from'), to = $<HTMLInputElement>('#to'), group = $<HTMLSelectElement>('#group');
+  const link = $<HTMLSelectElement>('#link'), page = $<HTMLSelectElement>('#page');
+  let last: Report | null = null;
+
+  const sydToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney' }).format(new Date());
+  const shift = (d: string, days: number) => new Date(new Date(d + 'T00:00:00Z').getTime() + days * 86400000).toISOString().slice(0, 10);
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const nice = (href: string) => href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+  const D = (s: string, o: Intl.DateTimeFormatOptions) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-AU', { timeZone: 'UTC', ...o });
+  const bucketLabel = (b: string, g: string) =>
+    g === 'year' ? b : g === 'month' ? D(b + '-01', { month: 'short', year: 'numeric' }) : g === 'week' ? 'Week of ' + D(b, { day: 'numeric', month: 'short' }) : D(b, { weekday: 'short', day: 'numeric', month: 'short' });
+  const shortLabel = (b: string, g: string) =>
+    g === 'year' ? b : g === 'month' ? D(b + '-01', { month: 'short' }) : D(b, { day: 'numeric', month: 'short' });
+
+  function setPreset(p: string) {
+    const t = sydToday();
+    if (p === 'today') { from.value = t; to.value = t; group.value = 'day'; }
+    if (p === '7') { from.value = shift(t, -6); to.value = t; group.value = 'day'; }
+    if (p === '30') { from.value = shift(t, -29); to.value = t; group.value = 'day'; }
+    if (p === 'month') { from.value = t.slice(0, 8) + '01'; to.value = t; group.value = 'day'; }
+    if (p === 'year') { from.value = t.slice(0, 5) + '01-01'; to.value = t; group.value = 'month'; }
+    document.querySelectorAll<HTMLElement>('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.preset === p)));
+    if (p === 'custom') from.focus();
+  }
+
+  function fillSelect(sel: HTMLSelectElement, first: string, items: { value: string; text: string }[]) {
+    const keep = sel.value;
+    sel.innerHTML = `<option value="">${first}</option>` + items.map((i) => `<option value="${esc(i.value)}">${esc(i.text)}</option>`).join('');
+    sel.value = items.some((i) => i.value === keep) ? keep : '';
+  }
+
+  function chart(r: Report) {
+    const W = Math.max(1000, r.series.length * 28), H = 300, L = 40, B = 34, T = 14;
+    const max = Math.max(1, ...r.series.map((s) => s.count));
+    const step = Math.max(1, Math.ceil(max / 4));
+    const top = step * 4;
+    const bw = (W - L - 8) / r.series.length;
+    const every = Math.max(1, Math.ceil(r.series.length / 14));
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Clicks per ${r.group}" style="width:100%;min-width:${Math.min(W, Math.max(600, r.series.length * 18))}px;height:auto" class="font-sans">`;
+    for (let i = 0; i <= 4; i++) {
+      const v = step * i, y = H - B - ((H - B - T) * v) / top;
+      svg += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#D6DAE3" stroke-width="1"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="#5B6478">${v}</text>`;
+    }
+    r.series.forEach((s, i) => {
+      const h = ((H - B - T) * s.count) / top, x = L + i * bw + bw * 0.15, w = Math.max(2, bw * 0.7);
+      svg += `<rect x="${x}" y="${H - B - h}" width="${w}" height="${h}" rx="3" fill="${s.count ? '#0E1A3A' : '#D6DAE3'}"><title>${esc(bucketLabel(s.bucket, r.group))}: ${s.count} click${s.count === 1 ? '' : 's'}</title></rect>`;
+      if (s.count && r.series.length <= 31) svg += `<text x="${x + w / 2}" y="${H - B - h - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#0E1A3A">${s.count}</text>`;
+      if (i % every === 0) svg += `<text x="${x + w / 2}" y="${H - B + 16}" text-anchor="middle" font-size="11" fill="#5B6478">${esc(shortLabel(s.bucket, r.group))}</text>`;
+    });
+    $('[data-chart]').innerHTML = svg + '</svg>';
+  }
+
+  function render(r: Report) {
+    last = r;
+    fillSelect(link, 'All links', r.allLinks.map((l) => ({ value: l.href, text: (l.label ? l.label + ' — ' : '') + nice(l.href) })));
+    fillSelect(page, 'All pages', r.allPages.map((p) => ({ value: p, text: p })));
+    $('[data-total]').textContent = r.total.toLocaleString('en-AU');
+    $('[data-range]').textContent = `${D(r.from, { day: 'numeric', month: 'short', year: 'numeric' })} – ${D(r.to, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    const tl = r.links[0], tp = r.pages[0];
+    $('[data-toplink]').textContent = tl ? tl.label || nice(tl.href) : '–';
+    $('[data-toplink-n]').textContent = tl ? `${tl.count} clicks · ${nice(tl.href)}` : 'No clicks yet';
+    $('[data-toppage]').textContent = tp ? tp.page : '–';
+    $('[data-toppage-n]').textContent = tp ? `${tp.count} clicks` : '';
+    $('[data-chart-title]').textContent = `Clicks per ${r.group}`;
+    chart(r);
+    $('[data-links]').innerHTML = r.links.length
+      ? r.links.map((l) => {
+          const pct = r.total ? Math.round((l.count / r.total) * 100) : 0;
+          return `<tr class="border-b border-navy/5"><td class="max-w-[22rem] py-2 pr-3"><span class="block truncate font-semibold text-navy">${esc(l.label || nice(l.href))}</span><span class="block truncate text-xs text-slate-ink">${esc(nice(l.href))}</span></td><td class="py-2 pr-3 text-right font-bold tabular-nums">${l.count}</td><td class="py-2"><div class="flex items-center gap-2"><div class="h-2 flex-1 rounded-full bg-cloud"><div class="h-2 rounded-full bg-yellow" style="width:${pct}%"></div></div><span class="w-9 text-right text-xs tabular-nums text-slate-ink">${pct}%</span></div></td></tr>`;
+        }).join('')
+      : '<tr><td colspan="3" class="py-6 text-center text-slate-ink">No clicks in this period yet.</td></tr>';
+    $('[data-pages]').innerHTML = r.pages.length
+      ? r.pages.map((p) => `<tr class="border-b border-navy/5"><td class="max-w-[16rem] truncate py-2 pr-3 font-semibold text-navy">${esc(p.page)}</td><td class="py-2 text-right font-bold tabular-nums">${p.count}</td></tr>`).join('')
+      : '<tr><td colspan="2" class="py-6 text-center text-slate-ink">No clicks in this period yet.</td></tr>';
+  }
+
+  async function load() {
+    const pw = store.get();
+    if (!pw) return showLogin();
+    const q = new URLSearchParams({ from: from.value, to: to.value, group: group.value });
+    if (link.value) q.set('link', link.value);
+    if (page.value) q.set('page', page.value);
+    const err = $('[data-error]');
+    err.classList.add('hidden');
+    try {
+      const res = await fetch('/.netlify/functions/clicks?' + q, { headers: { authorization: 'Bearer ' + pw } });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) { store.clear(); return showLogin('Wrong password. Try again.'); }
+      if (!res.ok) throw new Error(data.error || 'Something went wrong (' + res.status + ').');
+      showDash();
+      render(data as Report);
+    } catch (e: any) {
+      showDash();
+      err.textContent = e.message || 'Could not load clicks.';
+      err.classList.remove('hidden');
+    }
+  }
+
+  function showLogin(msg?: string) {
+    $('[data-login]').classList.remove('hidden');
+    $('[data-dash]').classList.add('hidden');
+    $('[data-logout]').classList.add('hidden');
+    const e = $('[data-login-error]');
+    e.textContent = msg || '';
+    e.classList.toggle('hidden', !msg);
+  }
+  function showDash() {
+    $('[data-login]').classList.add('hidden');
+    $('[data-dash]').classList.remove('hidden');
+    $('[data-logout]').classList.remove('hidden');
+  }
+
+  $('[data-login-form]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    store.set($<HTMLInputElement>('#pw').value, $<HTMLInputElement>('#remember').checked);
+    load();
+  });
+  $('[data-logout]').addEventListener('click', () => { store.clear(); showLogin(); });
+  document.querySelectorAll<HTMLElement>('[data-preset]').forEach((b) => b.addEventListener('click', () => { setPreset(b.dataset.preset!); if (b.dataset.preset !== 'custom') load(); }));
+  [from, to].forEach((i) => i.addEventListener('change', () => { setPreset('custom'); load(); }));
+  [group, link, page].forEach((s) => s.addEventListener('change', load));
+  $('[data-refresh]').addEventListener('click', load);
+
+  const nt = $<HTMLInputElement>('#notrack');
+  try { nt.checked = localStorage.getItem('nyki-notrack') === '1'; } catch {}
+  nt.addEventListener('change', () => { try { nt.checked ? localStorage.setItem('nyki-notrack', '1') : localStorage.removeItem('nyki-notrack'); } catch {} });
+
+  $('[data-csv]').addEventListener('click', () => {
+    if (!last) return;
+    const rows = [['Period', last.group, 'Clicks'], ...last.series.map((s) => [bucketLabel(s.bucket, last!.group), s.bucket, String(s.count)]), [], ['Link text', 'Link', 'Clicks'], ...last.links.map((l) => [l.label, l.href, String(l.count)]), [], ['Page', '', 'Clicks'], ...last.pages.map((p) => [p.page, '', String(p.count)])];
+    const csv = rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = `nowyouknowit-clicks-${last.from}-to-${last.to}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  setPreset('30');
+  if (store.get()) load(); else showLogin();
+</script>

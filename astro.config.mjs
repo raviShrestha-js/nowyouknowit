@@ -17,7 +17,7 @@ export default defineConfig({
       filter: (page) =>
         linksOnly
           ? page === 'https://nowyouknowit.com.au/' || publicInLinksOnly.test(page)
-          : !/\/(404|contact-thanks|checkout\/return)$/.test(page),
+          : !/\/(404|contact-thanks|checkout\/return|dashboard)$/.test(page),
     }),
   ],
   vite: { plugins: [tailwindcss()] },

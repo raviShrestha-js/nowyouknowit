@@ -23,7 +23,9 @@
     "embedHtml": ""
   },
   "analytics": {
-    "cloudflareToken": ""
+    "cloudflareToken": "",
+    "clickTracking": true,
+    "_readme": "clickTracking: records link clicks for the /dashboard report (netlify/functions/track.mjs). Needs DASHBOARD_PASSWORD set in Netlify to view the dashboard."
   },
   "contactForm": {
     "provider": "netlify"

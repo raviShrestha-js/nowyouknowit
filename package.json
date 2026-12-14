@@ -8,12 +8,14 @@
     "build": "astro build && node scripts/postbuild.mjs",
     "preview": "astro preview",
     "check:copy": "node scripts/check-copy.mjs",
-    "serve": "node scripts/serve.mjs"
+    "serve": "node scripts/serve.mjs",
+    "dev:functions": "npm run build && node scripts/dev-functions.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/poppins": "^5.3.0",
+    "@netlify/blobs": "^11.1.11",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
     "sharp": "^0.35.5",
