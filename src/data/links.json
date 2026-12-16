@@ -27,16 +27,6 @@
       "style": "primary"
     },
     {
-      "emoji": "🎁",
-      "label": "Free NSW Mini Mock Test",
-      "product": "nsw-mini-free"
-    },
-    {
-      "emoji": "🎁",
-      "label": "Free VIC Mini Mock Test",
-      "product": "vic-mini-free"
-    },
-    {
       "emoji": "🗺️",
       "label": "Kits for every state",
       "href": "/kits",
