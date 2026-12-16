@@ -11,7 +11,7 @@ const blobsPort = port + 1000;
 const token = 'local-dev-token';
 const blobs = new BlobsServer({ directory: path.resolve('.netlify/blobs-local'), port: blobsPort, token });
 await blobs.start();
-process.env.NETLIFY_BLOBS_CONTEXT = Buffer.from(JSON.stringify({ edgeURL: `http://localhost:${blobsPort}`, token, siteID: 'local' })).toString('base64');
+process.env.NETLIFY_BLOBS_CONTEXT = Buffer.from(JSON.stringify({ edgeURL: `http://localhost:${blobsPort}`, uncachedEdgeURL: `http://localhost:${blobsPort}`, token, siteID: 'local' })).toString('base64');
 
 const root = path.resolve('dist');
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.xml': 'application/xml', '.txt': 'text/plain', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };

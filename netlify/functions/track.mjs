@@ -17,7 +17,9 @@ const clean = (v, max) =>
     .trim()
     .slice(0, max);
 
-const ok = () => new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
+// x-track says what happened, so the live function can be checked with curl:
+// saved | skipped: <reason> | error: <message>. ?test=1 saves a click and deletes it straight away.
+const ok = (result) => new Response(null, { status: 204, headers: { 'cache-control': 'no-store', 'x-track': result } });
 
 export default async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
@@ -28,27 +30,34 @@ export default async (req) => {
   try {
     host = new URL(origin).hostname;
   } catch {}
-  if (!ALLOWED_HOSTS.test(host)) return ok();
-  if (BOT.test(req.headers.get('user-agent') || '')) return ok();
+  if (!ALLOWED_HOSTS.test(host)) return ok(`skipped: origin ${host || 'missing'}`);
+  if (BOT.test(req.headers.get('user-agent') || '')) return ok('skipped: bot');
 
   const raw = await req.text();
-  if (!raw || raw.length > 2000) return ok();
+  if (!raw || raw.length > 2000) return ok('skipped: empty or too large');
   let data;
   try {
     data = JSON.parse(raw);
   } catch {
-    return ok();
+    return ok('skipped: not JSON');
   }
 
   const href = clean(data.href, 300);
   const page = clean(data.page, 120) || '/';
   const label = clean(data.label, 80);
-  if (!href) return ok();
+  if (!href) return ok('skipped: no link');
 
   try {
-    await getStore(STORE).set(clickKey({ href, label, page }), '1');
+    const store = getStore({ name: STORE, consistency: 'strong' });
+    const key = clickKey({ href, label, page });
+    await store.set(key, '1');
+    if (new URL(req.url).searchParams.get('test') === '1') {
+      await store.delete(key);
+      return ok('saved (test, then deleted)');
+    }
+    return ok('saved');
   } catch (e) {
     console.error('track: could not save click', e.message);
+    return ok(`error: ${String(e.message).slice(0, 150)}`);
   }
-  return ok();
 };

@@ -114,7 +114,8 @@ export default async (req) => {
   if (toUTC(to) - toUTC(from) > 5 * 366 * DAY) return json({ error: 'Pick a range of 5 years or less.' }, 400);
   const group = ['day', 'week', 'month', 'year'].includes(q.get('group')) ? q.get('group') : 'day';
 
-  const store = getStore(STORE);
+  // Strong consistency: a click shows on the dashboard straight away (the default can lag up to 60s).
+  const store = getStore({ name: STORE, consistency: 'strong' });
   const lists = await Promise.all(monthsBetween(from, to).map((m) => store.list({ prefix: `${m}/` })));
   const clicks = lists.flatMap((l) => l.blobs.map((b) => parseKey(b.key)).filter(Boolean));
 
