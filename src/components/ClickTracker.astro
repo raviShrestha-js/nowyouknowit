@@ -32,7 +32,7 @@ const enabled = (site.analytics as any).clickTracking !== false;
         } catch (err) {}
         var label = (a.getAttribute('aria-label') || a.textContent || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 80);
         var body = JSON.stringify({ href: href, label: label, page: location.pathname.replace(/\.html$/, '') || '/' });
-        try { navigator.sendBeacon('/.netlify/functions/track', new Blob([body], { type: 'text/plain' })); } catch (err) {}
+        try { navigator.sendBeacon('/.netlify/functions/hit', new Blob([body], { type: 'text/plain' })); } catch (err) {}
       }
       document.addEventListener('click', record, true);
       document.addEventListener('auxclick', record, true);

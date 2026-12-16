@@ -1,4 +1,4 @@
-// Shared by netlify/functions/track.mjs (records clicks) and netlify/functions/clicks.mjs (dashboard data).
+// Shared by netlify/functions/hit.mjs (records clicks) and netlify/functions/clicks.mjs (dashboard data).
 //
 // Each click is one entry in the Netlify Blobs store "clicks", and everything about it is in the key:
 //   YYYY-MM/DD/<base64url(JSON [href, label, page])>/<random>

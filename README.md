@@ -63,7 +63,7 @@ Every link click on the site is counted: internal pages, Whop, Instagram, TikTok
 - **Setup (once):** in Netlify, go to **Project configuration → Environment variables**, add `DASHBOARD_PASSWORD` with a password of your choice, then **Deploys → Trigger deploy**.
 - **Your own clicks:** tick "Don't count my clicks on this device" on the dashboard, on each phone or computer you use.
 - **Privacy:** only the date (Sydney time), the link, its text and the page are stored. No cookies, IP addresses or personal details.
-- **How it works:** `src/components/ClickTracker.astro` sends each click to `netlify/functions/track.mjs`, which saves it in Netlify Blobs (store `clicks`). `netlify/functions/clicks.mjs` builds the report. Switch tracking off with `analytics.clickTracking: false` in `site.json`.
+- **How it works:** `src/components/ClickTracker.astro` sends each click to `netlify/functions/hit.mjs`, which saves it in Netlify Blobs (store `clicks`). `netlify/functions/clicks.mjs` builds the report. Switch tracking off with `analytics.clickTracking: false` in `site.json`.
 - **Test locally:** `DASHBOARD_PASSWORD=test npm run dev:functions`, then open http://localhost:4321/dashboard. Clicks go to a local store in `.netlify/blobs-local`.
 
 ### Live "N sold" badges on the links page
